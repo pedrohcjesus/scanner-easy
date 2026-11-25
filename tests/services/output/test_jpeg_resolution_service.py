@@ -68,8 +68,8 @@ def test_rewriting_keeps_the_scan_data_byte_for_byte():
 
     rewritten = JpegResolutionService().with_resolution(original, 300)
 
-    original_scan = original[original.index(START_OF_SCAN_MARKER):]
-    assert rewritten[rewritten.index(START_OF_SCAN_MARKER):] == original_scan
+    original_scan = original[original.index(START_OF_SCAN_MARKER) :]
+    assert rewritten[rewritten.index(START_OF_SCAN_MARKER) :] == original_scan
 
 
 def test_rewriting_keeps_the_exif_segment_that_follows_the_jfif_segment():
@@ -101,8 +101,8 @@ def test_insertion_keeps_the_scan_data_byte_for_byte():
 
     inserted = JpegResolutionService().with_resolution(original, 300)
 
-    original_scan = original[original.index(START_OF_SCAN_MARKER):]
-    assert inserted[inserted.index(START_OF_SCAN_MARKER):] == original_scan
+    original_scan = original[original.index(START_OF_SCAN_MARKER) :]
+    assert inserted[inserted.index(START_OF_SCAN_MARKER) :] == original_scan
 
 
 def test_insertion_keeps_an_exif_segment_that_comes_first():
@@ -112,7 +112,7 @@ def test_insertion_keeps_an_exif_segment_that_comes_first():
     inserted = JpegResolutionService().with_resolution(original, 300)
 
     assert inserted[:2] == START_OF_IMAGE
-    assert inserted[2 + JFIF_SEGMENT_SIZE_IN_BYTES:] == original[2:]
+    assert inserted[2 + JFIF_SEGMENT_SIZE_IN_BYTES :] == original[2:]
     assert read_exif_description(inserted) == EXIF_DESCRIPTION
 
 
@@ -129,8 +129,8 @@ def test_fill_byte_keeps_the_scan_data_byte_for_byte():
 
     rewritten = JpegResolutionService().with_resolution(original, 300)
 
-    original_scan = original[original.index(START_OF_SCAN_MARKER):]
-    assert rewritten[rewritten.index(START_OF_SCAN_MARKER):] == original_scan
+    original_scan = original[original.index(START_OF_SCAN_MARKER) :]
+    assert rewritten[rewritten.index(START_OF_SCAN_MARKER) :] == original_scan
 
 
 def test_inserts_a_jfif_segment_when_a_fill_byte_precedes_the_first_marker():

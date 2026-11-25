@@ -36,7 +36,7 @@ Tudo em `src/digitalizadora/`. Cada camada tem subpacotes por funcionalidade com
 | `domain/scanning` | `ScanRequest`, `ScanSettings`, `ScanJob`, `ScannedImage`, `ColorMode`. |
 | `domain/settings` | `ApplicationSettings`, `CaptureMode`, `ScanPreset`, resoluções suportadas (`scan_quality.py`). |
 | `domain/scanner` | `ScannerEndpoint`, `ScannerRoute` (USB ou rede), `ScannerCapabilities`, `ScannerStatus`. |
-| `domain/imaging` | `PageCrop` (quadrilátero em frações), `PageFraming` (giro + molduras), `PageRotation`, `ImageAdjustment`, `PixelRegion`. |
+| `domain/imaging` | `PageCrop` (quadrilátero em frações), `PageFraming` (giro + molduras), `PageRotation`, `ImageAdjustment`, `PdfEnhancement` (nível de contraste e de nitidez do PDF, de 0 a 100), `PixelRegion`. |
 | `domain/output` | `OutputFormat`, `EncodedScan`, `ScanFileNamingPolicy` (nomes de arquivo). |
 | `domain/quick_scan` | `LastScan`, `QuickScanSlot`, `StoredScan`, `ScanProgressSnapshot`. |
 | `domain/documents` | `DocumentDraft`, `DocumentPage`, política de nome do documento, reconciliação do rascunho com o disco. |
@@ -44,7 +44,7 @@ Tudo em `src/digitalizadora/`. Cada camada tem subpacotes por funcionalidade com
 | `services/scanner` | `ScanService` (a sequência única de digitalização), `PrinterConnectionService` (acha a impressora, USB primeiro), `ScanDestination`. |
 | `services/quick_scan` | `ScanOutputService`, `LastScanEditService`, `LastScanViewService`, `QuickScanOutputRenderer`. |
 | `services/documents` | `DocumentDraftService` (casos de uso), `DocumentDraftStore` (estado e recuperação), `DocumentPageCapture`, `DocumentFinalizer`, `DocumentPdfAssembler`, `DocumentPageCropDetector`, `DocumentPageViewService`, `RenderedPageSource`. |
-| `services/imaging` | `PageCropDetectionService` (usa `paper_edge_detection`, `photo_region_detection`, `edge_refinement`), `PageFramingRenderer`, `PageImageViewService`, `ThumbnailService`, `jpeg_reencoding`, `image_pixel_limit`. |
+| `services/imaging` | `PageCropDetectionService` (usa `paper_edge_detection`, `photo_region_detection`, `edge_refinement`), `PageFramingRenderer`, `page_enhancement` (contraste e nitidez, cada um na força do seu nível), `PageImageViewService`, `ThumbnailService`, `jpeg_reencoding`, `image_pixel_limit`. |
 | `services/output` | `ScanEncoder`, `PdfAssemblyService`, `JpegResolutionService`. |
 | `services/application` | `ApplicationSettingsService`, `ApplicationStateService`, `StorageGuardService` (espaço livre), `ScanProgressTracker` (fase e resultado da digitalização). |
 | `repositories/settings` | `JsonApplicationSettingsRepository`, `JsonScannerEndpointRepository`. |
@@ -79,7 +79,7 @@ Tudo em `src/digitalizadora/`. Cada camada tem subpacotes por funcionalidade com
 **Detecção de molduras e renderização**
 1. A detecção (`PageCropDetectionService.detect_crops`) recebe o JPEG do scanner, acha até 2 fotos ou a folha em uma prévia reduzida e refina as bordas no tamanho maior. Devolve `PageCrop`s em frações, em ordem de leitura.
 2. As molduras viram parte do `PageFraming`, guardado no manifesto (documento) ou no slot (rápido). O JPEG do scanner nunca muda.
-3. `PageFramingRenderer.render_jpeg` aplica giro e uma moldura ao JPEG do scanner e escreve um JPEG novo (qualidade 100). Rápido: `QuickScanOutputRenderer` + `ScanEncoder.wrap_output` fazem o arquivo final. Documento: o `DocumentPdfAssembler` faz isso a cada página, só ao finalizar.
+3. `PageFramingRenderer.render_jpeg` aplica giro e uma moldura ao JPEG do scanner e escreve um JPEG novo (qualidade 100). Se o `FrameRenderRequest` traz um realce (`PdfEnhancement`), `page_enhancement.enhance_page` o aplica depois do corte, só na luminosidade (as cores não mudam de tom); ele vem dos ajustes salvos, lidos uma vez por PDF, e só chega a um PDF (`QuickScanOutputRenderer` zera o realce de um JPG). Rápido: `QuickScanOutputRenderer` + `ScanEncoder.wrap_output` fazem o arquivo final. Documento: o `DocumentPdfAssembler` faz isso a cada página, só ao finalizar.
 
 **Ajuste da última digitalização (girar, aplicar molduras, detectar)**
 1. `POST /api/scans/last/rotation`, `PUT /api/scans/last/crops` ou `POST /api/scans/last/crops/detect` chegam em `LastScanController` e `LastScanEditService`.
@@ -109,19 +109,19 @@ Todas as respostas de erro têm o formato `{"code", "message"}`; os códigos vê
 | GET | `/` , `/static/*` | Página e scripts (sempre revalidados). |
 | GET | `/api/health` | Saúde (usada pelo launcher). |
 | GET | `/api/state` | Fase da digitalização, última digitalização, ajustes, espaço, documento. A página consulta periodicamente. |
-| GET, PUT | `/api/settings` | Lê e grava os ajustes. |
+| GET, PUT | `/api/settings` | Lê e grava os ajustes. O realce do PDF são dois inteiros de 0 a 100, `pdf_contrast_level` e `pdf_sharpness_level` (0 desliga; fora da faixa é 422; ausente mantém o salvo). |
 | GET | `/api/printer` | Estado da conexão com a impressora. |
 | POST | `/api/printer/refresh` | Procura a impressora de novo. |
 | PUT | `/api/printer/address` | Define um endereço manual. |
 | POST | `/api/scans` | Digitaliza no modo Rápido (202; 409 se ocupado). |
-| GET | `/api/scans/last/thumbnail`, `/api/scans/last/preview` | Miniatura e visão ampliada da última digitalização. |
+| GET | `/api/scans/last/thumbnail`, `/api/scans/last/preview` | Miniatura e visão ampliada da última digitalização. A visão ampliada aceita `pdf_contrast_level` e `pdf_sharpness_level` (inteiros de 0 a 100; ausente vale 0) e mostra a página inteira realçada como o PDF a terá; o endereço guarda todos os dados da vista, então o navegador pode guardá-la. |
 | POST | `/api/scans/last/rotation` | Gira a última digitalização. |
 | PUT | `/api/scans/last/crops` | Grava as molduras da última digitalização. |
 | POST | `/api/scans/last/crops/detect` | Detecta as molduras da última digitalização. |
 | GET | `/api/document` | Documento em andamento. |
 | POST | `/api/document/pages` | Digitaliza e acrescenta uma página. |
 | DELETE | `/api/document/pages/last`, `/api/document/pages/{page_identifier}` | Descarta a última página / exclui uma página. |
-| GET | `/api/document/pages/{page_identifier}/thumbnail`, `.../preview` | Miniatura e visão ampliada. |
+| GET | `/api/document/pages/{page_identifier}/thumbnail`, `.../preview` | Miniatura e visão ampliada (esta também aceita `pdf_contrast_level` e `pdf_sharpness_level`). |
 | POST | `/api/document/pages/{page_identifier}/rotation` | Gira a página. |
 | PUT | `/api/document/pages/{page_identifier}/crops` | Grava as molduras da página. |
 | POST | `/api/document/pages/{page_identifier}/crops/detect` | Detecta as molduras da página. |
@@ -132,7 +132,7 @@ Todas as respostas de erro têm o formato `{"code", "message"}`; os códigos vê
 
 ## Invariantes (não quebre)
 
-- **Originais intactos.** O JPEG do scanner (`master-<id>.jpg` no slot, `page-<id>.jpg` no rascunho) nunca é alterado. Giro e molduras ficam no manifesto como `PageFraming` e os arquivos finais são sempre renderizados a partir do original. Sem corte e sem giro, a saída mantém os bytes do scanner.
+- **Originais intactos.** O JPEG do scanner (`master-<id>.jpg` no slot, `page-<id>.jpg` no rascunho) nunca é alterado. Giro e molduras ficam no manifesto como `PageFraming` e os arquivos finais são sempre renderizados a partir do original. Sem corte, sem giro e sem realce, a saída mantém os bytes do scanner. O realce do PDF (contraste e nitidez) também só existe na renderização, nunca no original, e nunca vale para um JPG.
 - **Nunca sobrescrever nem apagar a saída.** Arquivos novos entram por `AtomicFileWriter.write_new_file_from` (arquivo temporário oculto, publicado sem sobrescrever; um nome ocupado vira o próximo). Ajustar a última digitalização grava arquivos novos e mantém os antigos.
 - **Uma digitalização por vez.** `ScanProgressTracker.begin_scan` recusa uma segunda (`scan_already_running`, 409) e também uma durante o ajuste da última digitalização (`last_scan_busy`). A impressora só atende um job, e `EsclScannerGateway` apaga o job ao terminar. Edições do documento rodam sob um `asyncio.Lock` no `DocumentDraftService` e do slot no `LastScanEditService`; acrescentar uma página enquanto outra edição está em curso devolve `document_busy` (409), e editar durante uma digitalização devolve `scan_already_running`.
 - **Ordem de gravação à prova de queda.** Primeiro os arquivos, o manifesto por último (ele é o ponto de confirmação), e só então se apaga o que ficou obsoleto. Página: `page-<id>.jpg` e miniatura, depois `manifest.json`. Ajuste da última digitalização: manifesto com `render_pending`, arquivos novos, manifesto final; na partida `LastScanEditService.restore_after_start` termina um ajuste interrompido. Finalização: marca de intenção só no disco, PDF, marca de finalizado, e só então apaga o rascunho. Na recuperação, o que não bate com o manifesto vai para `set-aside-*`, nunca é apagado.

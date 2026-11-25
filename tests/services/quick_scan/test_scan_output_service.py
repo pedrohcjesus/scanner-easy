@@ -43,8 +43,10 @@ from digitalizadora.services.output.scan_encoder import ScanEncoder
 from digitalizadora.services.quick_scan.quick_scan_output_renderer import QuickScanOutputRenderer
 from digitalizadora.services.quick_scan.scan_output_service import ScanOutputParts, ScanOutputService
 from tests.fakes.document_service_parts import InstantFileWriter
+from tests.fakes.faded_pages import build_faded_page_jpeg
 from tests.fakes.fixed_clock import FixedClock, TickingClock
 from tests.fakes.in_memory_settings_repository import InMemoryApplicationSettingsRepository
+from tests.fakes.pdf_enhancements import BOTH_ENHANCEMENTS
 from tests.fakes.photo_scenes import PlacedPhoto, build_photo_scene_jpeg
 from tests.fakes.recording_free_space_reader import RecordingFreeSpaceReader
 from tests.fakes.sample_images import build_sample_jpeg
@@ -77,6 +79,11 @@ WITH_AUTO_CROP = ImageAdjustment(auto_crop=True)
 
 def job_with(output_format: OutputFormat = OutputFormat.PDF, adjustment: ImageAdjustment = WHOLE_IMAGE) -> ScanJob:
     return ScanJob(ScanRequest(SETTINGS, output_format, adjustment), STARTED_AT)
+
+
+def enhanced_job(output_format: OutputFormat) -> ScanJob:
+    request = ScanRequest(SETTINGS, output_format, WHOLE_IMAGE, BOTH_ENHANCEMENTS)
+    return ScanJob(request, STARTED_AT)
 
 
 class StubCropDetectionService(PageCropDetectionService):
@@ -490,3 +497,47 @@ def test_running_out_of_memory_while_making_the_files_is_an_image_adjustment_fai
 
     with pytest.raises(ImageAdjustmentFailedError):
         environment.build_service().store(ONE_PHOTO, job_with(OutputFormat.JPEG, WITH_AUTO_CROP))
+
+
+FADED_PAGE = ScannedImage(build_faded_page_jpeg((100, 50)), "image/jpeg")
+
+
+def embedded_page_image(pdf_path: Path) -> bytes:
+    with pikepdf.open(pdf_path) as pdf:
+        return next(iter(pdf.pages[0].get_images().values())).read_raw_bytes()
+
+
+def test_a_scan_saved_as_pdf_is_enhanced_when_the_request_asks_for_it(environment):
+    stored_scan = environment.build_service().store(FADED_PAGE, enhanced_job(OutputFormat.PDF))
+
+    master_jpeg = environment.slot_repository.master_file_path(stored_scan.last_scan.scan_identifier).read_bytes()
+    saved_pdf = environment.output_folder / stored_scan.last_scan.saved_files[0].file_name
+    assert embedded_page_image(saved_pdf) != master_jpeg
+
+
+def test_a_scan_saved_as_pdf_keeps_the_scanner_image_when_the_request_asks_for_nothing(environment):
+    stored_scan = environment.build_service().store(FADED_PAGE, job_with(OutputFormat.PDF))
+
+    master_jpeg = environment.slot_repository.master_file_path(stored_scan.last_scan.scan_identifier).read_bytes()
+    saved_pdf = environment.output_folder / stored_scan.last_scan.saved_files[0].file_name
+    assert embedded_page_image(saved_pdf) == master_jpeg
+
+
+def test_a_scan_saved_as_jpg_is_not_enhanced_even_when_the_request_asks_for_it(environment):
+    stored_scan = environment.build_service().store(FADED_PAGE, enhanced_job(OutputFormat.JPEG))
+
+    master_jpeg = environment.slot_repository.master_file_path(stored_scan.last_scan.scan_identifier).read_bytes()
+    saved_jpeg = environment.output_folder / stored_scan.last_scan.saved_files[0].file_name
+    assert saved_jpeg.read_bytes() == master_jpeg
+
+
+def test_the_master_is_kept_as_the_scanner_made_it_when_the_pdf_is_enhanced(tmp_path):
+    plain = Environment(tmp_path / "plain")
+    enhanced = Environment(tmp_path / "enhanced")
+
+    plain_scan = plain.build_service().store(FADED_PAGE, job_with(OutputFormat.PDF))
+    enhanced_scan = enhanced.build_service().store(FADED_PAGE, enhanced_job(OutputFormat.PDF))
+
+    plain_master = plain.slot_repository.master_file_path(plain_scan.last_scan.scan_identifier).read_bytes()
+    enhanced_master = enhanced.slot_repository.master_file_path(enhanced_scan.last_scan.scan_identifier).read_bytes()
+    assert enhanced_master == plain_master

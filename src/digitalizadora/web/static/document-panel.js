@@ -101,7 +101,8 @@ class DocumentPanel {
       progress_text: null,
       rotation_degrees: page.rotation_degrees,
       crops: page.crops,
-      build_preview_address: (rotation_degrees) => build_page_preview_address(page_identifier, rotation_degrees),
+      build_preview_address: (rotation_degrees) =>
+        build_page_preview_address(page_identifier, rotation_degrees, this.page_services.read_enhancement_query()),
       requests: {
         rotate_page: () => ({ method: "POST", path: build_page_rotation_path(page_identifier) }),
         set_crops: (frames) => ({

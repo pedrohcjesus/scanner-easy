@@ -15,6 +15,7 @@ from digitalizadora.domain.errors import (
 )
 from digitalizadora.domain.imaging.page_crop import PageCrop
 from digitalizadora.domain.imaging.page_framing import PageFraming
+from digitalizadora.domain.imaging.pdf_enhancement import PdfEnhancement
 from digitalizadora.domain.ports import QuickScanSlotRepository, ScanOutputRepository
 from digitalizadora.domain.quick_scan.last_scan import LastScan, QuickScanSlot, SavedScanFile
 from digitalizadora.domain.quick_scan.scan_progress import ScanPhase
@@ -49,6 +50,7 @@ class LastScanEditParts:
     output_renderer: QuickScanOutputRenderer
     crop_detection_service: PageCropDetectionService
     thumbnail_service: ThumbnailService
+    enhancement_provider: Callable[[], PdfEnhancement]
 
 
 @dataclass(frozen=True)
@@ -81,6 +83,7 @@ class LastScanEditService:
         self._output_renderer = parts.output_renderer
         self._crop_detection_service = parts.crop_detection_service
         self._thumbnail_service = parts.thumbnail_service
+        self._enhancement_provider = parts.enhancement_provider
         self._lock = asyncio.Lock()
 
     async def rotate_clockwise(self) -> LastScanEditResult:
@@ -99,9 +102,7 @@ class LastScanEditService:
         except Exception:
             LOGGER.warning("The last scan of the previous run could not be restored", exc_info=True)
 
-    async def _run_edit(
-        self, plan: Callable[[QuickScanSlot], _PlannedFraming]
-    ) -> LastScanEditResult:
+    async def _run_edit(self, plan: Callable[[QuickScanSlot], _PlannedFraming]) -> LastScanEditResult:
         async with self._lock:
             last_scan, thumbnail_jpeg = self._require_editable_last_scan()
             # No await between the check of the phase above and this mark: a scan that starts now is refused.
@@ -168,9 +169,7 @@ class LastScanEditService:
         result = LastScanEditResult(finished_slot.last_scan, planned.crops_detected, planned.ignored_region_count)
         return _EditOutcome(result, is_changed=True)
 
-    def _finish_render(
-        self, pending_slot: QuickScanSlot, previous_slot: QuickScanSlot
-    ) -> QuickScanSlot:
+    def _finish_render(self, pending_slot: QuickScanSlot, previous_slot: QuickScanSlot) -> QuickScanSlot:
         """Renders the new files and confirms them; if that fails the manifest goes back to the framing of before."""
         try:
             saved_files = self._render_outputs(pending_slot)
@@ -207,7 +206,7 @@ class LastScanEditService:
         """Makes the files of the slot's framing from its master, each under a new name (7.3 step 4)."""
         last_scan = slot.last_scan
         identity = OutputIdentity(last_scan.scanned_at, slot.dots_per_inch, last_scan.output_format)
-        request = OutputsRequest(last_scan.framing, identity)
+        request = OutputsRequest(last_scan.framing, identity, self._enhancement_provider())
         try:
             with self._slot_repository.master_file_path(last_scan.scan_identifier).open("rb") as master:
                 outputs = self._output_renderer.render_outputs(master, request)

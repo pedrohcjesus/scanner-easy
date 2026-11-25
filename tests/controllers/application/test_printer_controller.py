@@ -32,9 +32,7 @@ MANUAL_ADDRESS = "http://192.168.0.40:8080/eSCL"
 
 
 def build_disconnected_state(error_code: str) -> PrinterConnectionState:
-    return PrinterConnectionState(
-        connected=False, display_name=None, scanner_state=None, error_code=error_code
-    )
+    return PrinterConnectionState(connected=False, display_name=None, scanner_state=None, error_code=error_code)
 
 
 @pytest.fixture
@@ -99,9 +97,7 @@ def test_refresh_answers_with_the_connection_state(client: TestClient) -> None:
     assert (response.status_code, response.json()) == (HTTPStatus.OK, CONNECTED_BODY)
 
 
-def test_refresh_searches_the_printer_again(
-    client: TestClient, printer_service: StubPrinterConnectionService
-) -> None:
+def test_refresh_searches_the_printer_again(client: TestClient, printer_service: StubPrinterConnectionService) -> None:
     client.post("/api/printer/refresh")
 
     assert printer_service.calls == ["refresh"]
@@ -141,9 +137,7 @@ def test_put_address_ignores_surrounding_whitespace(
     "invalid_address",
     ["", "   ", "192.168.0.40:8080/eSCL", "https://192.168.0.40/eSCL", "ftp://printer.local"],
 )
-def test_put_address_rejects_an_empty_or_non_http_address(
-    client: TestClient, invalid_address: str
-) -> None:
+def test_put_address_rejects_an_empty_or_non_http_address(client: TestClient, invalid_address: str) -> None:
     response = client.put("/api/printer/address", json={"base_address": invalid_address})
 
     assert (response.status_code, response.json()) == (

@@ -54,9 +54,7 @@ def guard(inner_application: RecordingApplication) -> LocalRequestGuard:
     return LocalRequestGuard(inner_application, ALLOWED_HOSTS)
 
 
-async def send_request(
-    guard: LocalRequestGuard, method: str, headers: dict[str, str]
-) -> httpx.Response:
+async def send_request(guard: LocalRequestGuard, method: str, headers: dict[str, str]) -> httpx.Response:
     transport = httpx.ASGITransport(app=guard)
     async with httpx.AsyncClient(transport=transport, base_url="http://127.0.0.1:8765") as client:
         return await client.request(method, "/anything", headers=headers)
@@ -107,18 +105,14 @@ async def test_host_without_port_is_rejected(guard: LocalRequestGuard) -> None:
 
 
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
-async def test_state_changing_method_without_the_header_is_rejected(
-    guard: LocalRequestGuard, method: str
-) -> None:
+async def test_state_changing_method_without_the_header_is_rejected(guard: LocalRequestGuard, method: str) -> None:
     response = await send_request(guard, method, {"host": "127.0.0.1:8765"})
 
     assert (response.status_code, response.json()) == (HTTPStatus.FORBIDDEN, MISSING_HEADER_BODY)
 
 
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
-async def test_state_changing_method_with_the_header_passes(
-    guard: LocalRequestGuard, method: str
-) -> None:
+async def test_state_changing_method_with_the_header_passes(guard: LocalRequestGuard, method: str) -> None:
     headers = {"host": "127.0.0.1:8765", REQUIRED_HEADER_NAME: REQUIRED_HEADER_VALUE}
 
     response = await send_request(guard, method, headers)
@@ -127,9 +121,7 @@ async def test_state_changing_method_with_the_header_passes(
 
 
 @pytest.mark.parametrize("method", ["GET", "HEAD", "OPTIONS"])
-async def test_safe_method_without_the_header_passes(
-    guard: LocalRequestGuard, method: str
-) -> None:
+async def test_safe_method_without_the_header_passes(guard: LocalRequestGuard, method: str) -> None:
     response = await send_request(guard, method, {"host": "127.0.0.1:8765"})
 
     assert response.status_code == HTTPStatus.OK

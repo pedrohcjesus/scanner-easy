@@ -14,9 +14,7 @@ class ScannerCapabilities:
         if not self.supported_resolutions:
             return requested_dots_per_inch
         sufficient_resolutions = [
-            resolution
-            for resolution in self.supported_resolutions
-            if resolution >= requested_dots_per_inch
+            resolution for resolution in self.supported_resolutions if resolution >= requested_dots_per_inch
         ]
         if sufficient_resolutions:
             return min(sufficient_resolutions)

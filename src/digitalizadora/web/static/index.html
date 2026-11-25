@@ -14,6 +14,7 @@
   <script src="/static/page-frame-geometry.js" defer></script>
   <script src="/static/frame-dialog-policy.js" defer></script>
   <script src="/static/last-scan-policy.js" defer></script>
+  <script src="/static/pdf-enhancement-policy.js" defer></script>
   <script src="/static/frame-overlay.js" defer></script>
   <script src="/static/page-frame-editor.js" defer></script>
   <script src="/static/document-panel.js" defer></script>
@@ -158,6 +159,25 @@
         </label>
       </div>
 
+      <fieldset class="enhancement-group">
+        <legend>Realce do PDF</legend>
+        <div class="enhancement-slider">
+          <label for="pdf-contrast-range">Contraste mais definido</label>
+          <output id="pdf-contrast-value" for="pdf-contrast-range">Desligado</output>
+          <input id="pdf-contrast-range" type="range" name="pdf-contrast" min="0" max="100" step="5" value="0">
+        </div>
+        <div class="enhancement-slider">
+          <label for="pdf-sharpness-range">Mais nitidez</label>
+          <output id="pdf-sharpness-value" for="pdf-sharpness-range">Desligado</output>
+          <input id="pdf-sharpness-range" type="range" name="pdf-sharpness" min="0" max="100" step="5" value="0">
+        </div>
+        <p class="field-hint">
+          Arraste cada barra de 0 (desligado) a 100 (mais forte). Vale só para PDF e fica salvo para os próximos
+          documentos. Para ver o efeito, digitalize uma página e toque em Ampliar.
+        </p>
+        <p id="pdf-enhancement-note" class="field-hint" role="status" hidden></p>
+      </fieldset>
+
       <div class="field">
         <label for="output-folder-input">Pasta de saída</label>
         <div class="folder-row">
@@ -248,6 +268,23 @@
         <button id="frame-select-button" class="frame-select" type="button"></button>
       </div>
     </div>
+    <fieldset class="enhancement-group frame-enhancement-group">
+      <legend>Realce do PDF</legend>
+      <div class="enhancement-slider">
+        <label for="frame-contrast-range">Contraste mais definido</label>
+        <output id="frame-contrast-value" for="frame-contrast-range">Desligado</output>
+        <input id="frame-contrast-range" type="range" name="frame-contrast" min="0" max="100" step="5" value="0">
+      </div>
+      <div class="enhancement-slider">
+        <label for="frame-sharpness-range">Mais nitidez</label>
+        <output id="frame-sharpness-value" for="frame-sharpness-range">Desligado</output>
+        <input id="frame-sharpness-range" type="range" name="frame-sharpness" min="0" max="100" step="5" value="0">
+      </div>
+      <p class="field-hint frame-limits">
+        A imagem mostra a página inteira com o realce. No PDF, o contraste considera só a área dentro da moldura.
+      </p>
+      <p id="frame-enhancement-note" class="field-hint frame-limits" role="status" hidden></p>
+    </fieldset>
     <p id="frame-status" class="frame-status" role="status" aria-live="polite"></p>
     <div class="dialog-actions frame-actions">
       <button id="frame-add-button" type="button">Adicionar moldura</button>

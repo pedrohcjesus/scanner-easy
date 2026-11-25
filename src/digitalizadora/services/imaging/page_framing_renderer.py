@@ -1,6 +1,6 @@
 import io
 from dataclasses import dataclass
-from typing import BinaryIO
+from typing import Any, BinaryIO
 
 from PIL import Image
 
@@ -8,29 +8,37 @@ from digitalizadora.domain.errors import ScanFailedError
 from digitalizadora.domain.imaging.page_crop import PageCrop
 from digitalizadora.domain.imaging.page_framing import PageFraming
 from digitalizadora.domain.imaging.page_rotation import PageRotation
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.services.imaging.jpeg_reencoding import TRANSPOSE_BY_ROTATION, read_encoding_options, replace_with
+from digitalizadora.services.imaging.page_enhancement import FALLBACK_DOTS_PER_INCH, enhance_page
 
 
 @dataclass(frozen=True)
 class FrameRenderRequest:
-    """One output of a page: which crop of the framing (0 when the page has none or one)."""
+    """One output of a page: which crop of the framing (0 when the page has none or one), and its enhancement."""
 
     framing: PageFraming
     frame_index: int
+    enhancement: PdfEnhancement = NO_PDF_ENHANCEMENT
+
+
+def _read_dots_per_inch(encoding_options: dict[str, Any]) -> int:
+    density = encoding_options.get("dpi")
+    return round(density[0]) if density else FALLBACK_DOTS_PER_INCH
 
 
 class PageFramingRenderer:
     """Applies the rotation and one crop of a framing to the JPEG of the scanner and writes a new JPEG.
 
-    Synchronous and Pillow only. A master without rotation and without crops comes out with the bytes of the
-    scanner. A crop with its edges parallel to the page is cut out; any other quadrilateral is straightened into
-    an upright rectangle, reading straight from the whole master (measured: less memory than cutting its bounding
-    box first).
+    Synchronous and Pillow only. A master without rotation, without crops and without an enhancement comes out with
+    the bytes of the scanner. A crop with its edges parallel to the page is cut out; any other quadrilateral is
+    straightened into an upright rectangle, reading straight from the whole master (measured: less memory than
+    cutting its bounding box first).
     """
 
     def render_jpeg(self, master: BinaryIO, request: FrameRenderRequest) -> bytes:
         try:
-            if not request.framing.needs_rendering:
+            if not request.framing.needs_rendering and not request.enhancement.is_active:
                 return master.read()
             return self._render_framed(master, request)
         except (OSError, Image.DecompressionBombError, ValueError) as error:
@@ -41,11 +49,18 @@ class PageFramingRenderer:
         try:
             encoding_options = read_encoding_options(image)
             image = self._frame(image, request)
+            image = self._enhance(image, request.enhancement, _read_dots_per_inch(encoding_options))
             buffer = io.BytesIO()
             image.save(buffer, format="JPEG", **encoding_options)
         finally:
             image.close()
         return buffer.getvalue()
+
+    def _enhance(self, image: Image.Image, enhancement: PdfEnhancement, dots_per_inch: int) -> Image.Image:
+        """After the crop, so the levels are those of the cut-out page and not those of the lid around it."""
+        if not enhancement.is_active:
+            return image
+        return replace_with(image, lambda framed_image: enhance_page(framed_image, enhancement, dots_per_inch))
 
     def _frame(self, image: Image.Image, request: FrameRenderRequest) -> Image.Image:
         master_crops = request.framing.crops_on_master()

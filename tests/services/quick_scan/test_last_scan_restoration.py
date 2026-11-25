@@ -40,9 +40,7 @@ def restart(parts: QuickScanParts) -> QuickScanParts:
 def commit_a_pending_render(parts: QuickScanParts, framing: PageFraming) -> None:
     """What a crash leaves in the middle of an edit: the manifest with the new framing and the pending mark."""
     slot = parts.slot_repository.load()
-    pending_slot = dataclasses.replace(
-        slot, last_scan=slot.last_scan.with_framing(framing), render_pending=True
-    )
+    pending_slot = dataclasses.replace(slot, last_scan=slot.last_scan.with_framing(framing), render_pending=True)
     parts.slot_repository.commit(pending_slot)
 
 
@@ -97,6 +95,7 @@ async def test_a_restored_scan_can_be_edited(parts):
     await restarted.last_scan_edit_service.rotate_clockwise()
 
     assert read_image_size(restarted.output_folder / SECOND_FILE) == SCENE_SIZE[::-1]
+
 
 def test_a_restored_scan_keeps_the_framing_it_was_saved_with(parts):
     parts.scan(TWO_PHOTOS, build_job(OutputFormat.JPEG, WITH_AUTO_CROP))
@@ -204,6 +203,7 @@ def test_a_pending_render_that_died_halfway_gets_its_own_complete_files(parts):
     saved_files = restarted.progress_tracker.snapshot().last_scan.saved_files
     assert [saved_file.file_name for saved_file in saved_files] == [THIRD_WRITE_FIRST_PHOTO, THIRD_WRITE_SECOND_PHOTO]
 
+
 def test_a_finished_render_clears_the_pending_mark(parts):
     parts.scan(ONE_PHOTO, build_job(OutputFormat.JPEG))
     commit_a_pending_render(parts, PageFraming(PageRotation.CLOCKWISE_90))
@@ -236,6 +236,7 @@ def test_a_pending_render_with_two_new_frames_writes_two_new_files(parts):
 
     assert restarted.saved_names() == [FIRST_FILE, FIRST_WRITE_FIRST_PHOTO, FIRST_WRITE_SECOND_PHOTO]
 
+
 def test_a_pending_render_with_one_frame_less_keeps_every_earlier_file(parts):
     parts.scan(TWO_PHOTOS, build_job(OutputFormat.JPEG, WITH_AUTO_CROP))
     one_frame = PageFraming().with_crops(parts.slot_repository.load().last_scan.framing.crops[:1])
@@ -245,6 +246,7 @@ def test_a_pending_render_with_one_frame_less_keeps_every_earlier_file(parts):
     restarted.last_scan_edit_service.restore_after_start()
 
     assert restarted.saved_names() == [FIRST_FILE, FIRST_WRITE_FIRST_PHOTO, FIRST_WRITE_SECOND_PHOTO]
+
 
 def test_restoring_never_raises_when_the_slot_cannot_be_read(parts, monkeypatch):
     parts.scan(ONE_PHOTO, build_job(OutputFormat.JPEG))

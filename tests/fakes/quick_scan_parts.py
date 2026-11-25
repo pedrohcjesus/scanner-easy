@@ -153,6 +153,7 @@ def build_quick_scan_parts_in(
             output_renderer=output_renderer,
             crop_detection_service=crop_detection_service,
             thumbnail_service=ThumbnailService(),
+            enhancement_provider=lambda: settings_repository.load().pdf_enhancement,
         ),
     )
     return QuickScanParts(

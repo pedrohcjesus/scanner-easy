@@ -1,10 +1,8 @@
 from digitalizadora.domain.errors import DamagedDocumentPageError, NoOpenDocumentError, ScanFailedError
 from digitalizadora.domain.imaging.page_rotation import PageRotation
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.services.documents.document_draft_store import DocumentDraftStore
-from digitalizadora.services.imaging.page_image_view_service import (
-    ENLARGED_VIEW_MAXIMUM_EDGE_PIXELS,
-    PageImageViewService,
-)
+from digitalizadora.services.imaging.page_image_view_service import PageImageViewService
 from digitalizadora.services.imaging.thumbnail_service import THUMBNAIL_MAXIMUM_EDGE_PIXELS
 
 
@@ -28,12 +26,13 @@ class DocumentPageViewService:
         except ScanFailedError as error:
             raise DamagedDocumentPageError(page_identifier, self._position_of(page_identifier)) from error
 
-    def read_preview(self, page_identifier: str, rotation: PageRotation) -> bytes:
+    def read_preview(
+        self, page_identifier: str, rotation: PageRotation, enhancement: PdfEnhancement = NO_PDF_ENHANCEMENT
+    ) -> bytes:
+        """The enlarged view; with an enhancement it shows what the PDF would get. The stored page never changes."""
         stored_page = self._draft_store.read_page_content(page_identifier)
         try:
-            return self._image_view_service.build_view(
-                stored_page.jpeg_content, rotation, ENLARGED_VIEW_MAXIMUM_EDGE_PIXELS
-            )
+            return self._image_view_service.build_enhanced_view(stored_page.jpeg_content, rotation, enhancement)
         except ScanFailedError as error:
             raise DamagedDocumentPageError(page_identifier, stored_page.position) from error
 

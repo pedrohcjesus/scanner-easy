@@ -36,9 +36,7 @@ def scan_service() -> StubScanService:
 
 @pytest.fixture
 def client(scan_service: StubScanService) -> TestClient:
-    settings_service = ApplicationSettingsService(
-        InMemoryApplicationSettingsRepository(SETTINGS), StubFolderPreparer()
-    )
+    settings_service = ApplicationSettingsService(InMemoryApplicationSettingsRepository(SETTINGS), StubFolderPreparer())
     controller = ScanController(scan_service, settings_service, CATALOG)
     return build_test_client(controller.build_router())
 
@@ -57,9 +55,7 @@ def test_post_scans_runs_one_scan_with_the_request_built_from_the_settings(
     assert scan_service.requests == [SETTINGS.to_scan_request()]
 
 
-def test_post_scans_answers_409_while_a_scan_is_running(
-    client: TestClient, scan_service: StubScanService
-) -> None:
+def test_post_scans_answers_409_while_a_scan_is_running(client: TestClient, scan_service: StubScanService) -> None:
     scan_service.in_progress = True
 
     response = client.post("/api/scans")

@@ -2,15 +2,16 @@ import logging
 from collections.abc import Awaitable, Callable, Mapping
 from http import HTTPStatus
 from types import MappingProxyType
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from digitalizadora.controllers.documents.crop_request_body import PageCropsRequestBody
 from digitalizadora.controllers.documents.document_body import build_document_body
 from digitalizadora.controllers.shared.error_message_catalog import ErrorMessageCatalog, build_error_body
+from digitalizadora.controllers.shared.preview_enhancement_query import read_preview_enhancement
 from digitalizadora.domain.errors import (
     DamagedDocumentPageError,
     DigitalizadoraError,
@@ -19,6 +20,7 @@ from digitalizadora.domain.errors import (
 )
 from digitalizadora.domain.imaging.page_crop import PageCrop
 from digitalizadora.domain.imaging.page_rotation import PageRotation
+from digitalizadora.domain.imaging.pdf_enhancement import PdfEnhancement
 from digitalizadora.domain.settings.application_settings import ApplicationSettings
 from digitalizadora.services.application.application_settings_service import ApplicationSettingsService
 from digitalizadora.services.documents.document_draft_service import DocumentDraftService
@@ -47,9 +49,7 @@ DOCUMENT_ERROR_STATUSES: Mapping[str, HTTPStatus] = MappingProxyType(
 )
 # A page identifier is never reused and a page file never changes, so the thumbnail and the enlarged view are a
 # pure function of the page and the rotation in the address.
-THUMBNAIL_CACHE_HEADERS: Mapping[str, str] = MappingProxyType(
-    {"Cache-Control": "private, max-age=31536000, immutable"}
-)
+THUMBNAIL_CACHE_HEADERS: Mapping[str, str] = MappingProxyType({"Cache-Control": "private, max-age=31536000, immutable"})
 
 
 def parse_page_rotation(rotation_degrees: int) -> PageRotation:
@@ -85,9 +85,7 @@ class DocumentController:
         # /pages/last comes before /pages/{page_identifier}, so "last" is never taken for an identifier.
         router.add_api_route("/api/document/pages/last", self.discard_last_page, methods=["DELETE"])
         router.add_api_route("/api/document/pages/{page_identifier}", self.delete_page, methods=["DELETE"])
-        router.add_api_route(
-            "/api/document/pages/{page_identifier}/thumbnail", self.read_thumbnail, methods=["GET"]
-        )
+        router.add_api_route("/api/document/pages/{page_identifier}/thumbnail", self.read_thumbnail, methods=["GET"])
         router.add_api_route("/api/document/pages/{page_identifier}/preview", self.read_preview, methods=["GET"])
         router.add_api_route("/api/document/pages/{page_identifier}/rotation", self.rotate_page, methods=["POST"])
         router.add_api_route("/api/document/pages/{page_identifier}/crops", self.set_page_crops, methods=["PUT"])
@@ -158,10 +156,15 @@ class DocumentController:
             return Response(status_code=HTTPStatus.NOT_FOUND)
         return Response(content=thumbnail_jpeg, media_type=JPEG_MEDIA_TYPE, headers=dict(THUMBNAIL_CACHE_HEADERS))
 
-    def read_preview(self, page_identifier: str, rotation_degrees: int = 0) -> Response:
+    def read_preview(
+        self,
+        page_identifier: str,
+        enhancement: Annotated[PdfEnhancement, Depends(read_preview_enhancement)],
+        rotation_degrees: int = 0,
+    ) -> Response:
         try:
             preview_jpeg = self._document_draft_service.read_preview(
-                page_identifier, parse_page_rotation(rotation_degrees)
+                page_identifier, parse_page_rotation(rotation_degrees), enhancement
             )
         except DigitalizadoraError as error:
             return self._respond_to_error(error)

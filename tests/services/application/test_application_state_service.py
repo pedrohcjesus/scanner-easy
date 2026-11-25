@@ -27,9 +27,7 @@ SETTINGS = ApplicationSettings(
     output_format=OutputFormat.PDF,
     scan_settings=ScanPreset.DOCUMENT.settings,
 )
-UNAVAILABLE_STORAGE = StorageState(
-    free_space_in_bytes=0, estimated_pages_remaining=0, output_folder_available=False
-)
+UNAVAILABLE_STORAGE = StorageState(free_space_in_bytes=0, estimated_pages_remaining=0, output_folder_available=False)
 
 
 def build_unreadable_folder_reader() -> RecordingFreeSpaceReader:
@@ -121,9 +119,7 @@ def test_state_reads_the_free_space_of_the_saved_output_folder(
 def test_state_estimates_pages_for_the_selected_preset(
     state_service: ApplicationStateService, storage_guard_service: StorageGuardService
 ) -> None:
-    expected_pages = storage_guard_service.estimate_pages_remaining(
-        OUTPUT_FOLDER, ScanPreset.DOCUMENT.settings
-    )
+    expected_pages = storage_guard_service.estimate_pages_remaining(OUTPUT_FOLDER, ScanPreset.DOCUMENT.settings)
 
     state = state_service.build_state()
 
@@ -142,9 +138,7 @@ def test_a_heavier_preset_leaves_fewer_estimated_pages(
     state_service: ApplicationStateService,
     settings_repository: InMemoryApplicationSettingsRepository,
 ) -> None:
-    settings_repository.save(
-        ApplicationSettings(OUTPUT_FOLDER, OutputFormat.PDF, ScanPreset.DOCUMENT_ECONOMY.settings)
-    )
+    settings_repository.save(ApplicationSettings(OUTPUT_FOLDER, OutputFormat.PDF, ScanPreset.DOCUMENT_ECONOMY.settings))
     economy_pages = state_service.build_state().storage.estimated_pages_remaining
     settings_repository.save(ApplicationSettings(OUTPUT_FOLDER, OutputFormat.PDF, ScanPreset.PHOTO.settings))
 

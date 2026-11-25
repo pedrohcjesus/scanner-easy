@@ -6,9 +6,7 @@ TEST_HOST = "127.0.0.1"
 TEST_PORT = 8765
 
 
-def build_application_configuration(
-    tmp_path: Path, scanner_address_override: str | None
-) -> ApplicationConfiguration:
+def build_application_configuration(tmp_path: Path, scanner_address_override: str | None) -> ApplicationConfiguration:
     return ApplicationConfiguration(
         host=TEST_HOST,
         port=TEST_PORT,

@@ -5,9 +5,7 @@ import pytest
 HARDWARE_TESTS_VARIABLE = "DIGITALIZADORA_HARDWARE_TESTS"
 HARDWARE_TESTS_ENABLED_VALUE = "1"
 HARDWARE_MARKER_NAME = "hardware"
-HARDWARE_SKIP_REASON = (
-    f"hardware test: set {HARDWARE_TESTS_VARIABLE}={HARDWARE_TESTS_ENABLED_VALUE} to run it"
-)
+HARDWARE_SKIP_REASON = f"hardware test: set {HARDWARE_TESTS_VARIABLE}={HARDWARE_TESTS_ENABLED_VALUE} to run it"
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

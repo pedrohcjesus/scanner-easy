@@ -12,9 +12,7 @@ from digitalizadora.domain.imaging.page_rotation import PageRotation
         (PageRotation.COUNTERCLOCKWISE_90, PageRotation.NONE),
     ],
 )
-def test_turned_clockwise_goes_round_the_four_quarters(
-    rotation: PageRotation, expected_rotation: PageRotation
-) -> None:
+def test_turned_clockwise_goes_round_the_four_quarters(rotation: PageRotation, expected_rotation: PageRotation) -> None:
     assert rotation.turned_clockwise() is expected_rotation
 
 

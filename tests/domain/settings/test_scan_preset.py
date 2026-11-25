@@ -12,9 +12,7 @@ from digitalizadora.domain.settings.scan_preset import ScanPreset
         (ScanPreset.PHOTO, 600, ColorMode.COLOR),
     ],
 )
-def test_preset_settings_table(
-    preset: ScanPreset, expected_dots_per_inch: int, expected_color_mode: ColorMode
-) -> None:
+def test_preset_settings_table(preset: ScanPreset, expected_dots_per_inch: int, expected_color_mode: ColorMode) -> None:
     assert preset.settings.dots_per_inch == expected_dots_per_inch
     assert preset.settings.color_mode is expected_color_mode
 

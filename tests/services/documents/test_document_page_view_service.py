@@ -1,7 +1,9 @@
+import io
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from PIL import Image
 
 from digitalizadora.domain.errors import DamagedDocumentPageError, NoOpenDocumentError, PageNotFoundError
 from digitalizadora.domain.imaging.page_rotation import PageRotation
@@ -15,7 +17,9 @@ from digitalizadora.services.documents.document_page_view_service import Documen
 from digitalizadora.services.imaging.page_image_view_service import PageImageViewService
 from tests.fakes.document_drafts import DRAFT_CREATED_AT, page_identifier_at, seed_draft_folder
 from tests.fakes.document_service_parts import InstantFileWriter
+from tests.fakes.faded_pages import build_faded_page_jpeg
 from tests.fakes.fixed_clock import FixedClock
+from tests.fakes.pdf_enhancements import CONTRAST_ONLY
 from tests.fakes.recording_free_space_reader import RecordingFreeSpaceReader
 from tests.fakes.sequential_page_identifiers import SequentialPageIdentifiers
 from tests.fakes.synthetic_scans import build_marked_scan_jpeg, find_marker_corner, read_jpeg_size
@@ -133,3 +137,41 @@ def test_the_preview_of_a_page_that_cannot_be_decoded_raises_damaged_document_pa
         view_service.read_preview(FIRST_PAGE_IDENTIFIER, PageRotation.NONE)
 
     assert raised.value.page_position == 1
+
+
+FADED_PAGE_SIZE = (100, 50)
+PAPER_CORNER = (2, 2)
+FADED_PAPER_LEVEL = 190
+WHITE_FLOOR = 240
+
+
+def paper_level(jpeg_content: bytes) -> int:
+    with Image.open(io.BytesIO(jpeg_content)) as image:
+        return image.convert("L").getpixel(PAPER_CORNER)
+
+
+@pytest.fixture
+def faded_view_service(drafts_folder: Path) -> DocumentPageViewService:
+    seed_draft_folder(drafts_folder, [build_faded_page_jpeg(FADED_PAGE_SIZE)])
+    return DocumentPageViewService(build_store(drafts_folder), PageImageViewService())
+
+
+def test_the_preview_shows_the_enhancement_that_was_asked(faded_view_service):
+    preview = faded_view_service.read_preview(FIRST_PAGE_IDENTIFIER, PageRotation.NONE, CONTRAST_ONLY)
+
+    assert paper_level(preview) >= WHITE_FLOOR
+
+
+def test_the_preview_shows_the_page_as_it_is_when_no_enhancement_is_asked(faded_view_service):
+    preview = faded_view_service.read_preview(FIRST_PAGE_IDENTIFIER, PageRotation.NONE)
+
+    assert paper_level(preview) == pytest.approx(FADED_PAPER_LEVEL, abs=2)
+
+
+def test_the_stored_page_is_not_changed_by_an_enhanced_preview(faded_view_service, drafts_folder):
+    page_file = drafts_folder / CURRENT_DRAFT_FOLDER_NAME / f"page-{FIRST_PAGE_IDENTIFIER}.jpg"
+    stored_page = page_file.read_bytes()
+
+    faded_view_service.read_preview(FIRST_PAGE_IDENTIFIER, PageRotation.NONE, CONTRAST_ONLY)
+
+    assert page_file.read_bytes() == stored_page

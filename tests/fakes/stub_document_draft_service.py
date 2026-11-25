@@ -10,6 +10,7 @@ from digitalizadora.domain.documents.document_draft import (
 from digitalizadora.domain.imaging.image_adjustment import NO_ADJUSTMENT, ImageAdjustment
 from digitalizadora.domain.imaging.page_crop import PageCrop
 from digitalizadora.domain.imaging.page_rotation import PageRotation
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.scanning.scan_result import ScanResult
 from digitalizadora.domain.scanning.scan_settings import ScanSettings
@@ -79,8 +80,11 @@ class StubDocumentDraftService:
             raise self.read_thumbnail_failure
         return self.thumbnails.get(page_identifier)
 
-    def read_preview(self, page_identifier: str, rotation: PageRotation) -> bytes:
+    def read_preview(
+        self, page_identifier: str, rotation: PageRotation, enhancement: PdfEnhancement = NO_PDF_ENHANCEMENT
+    ) -> bytes:
         self.received_arguments["read_preview"] = (page_identifier, rotation)
+        self.received_arguments["read_preview_enhancement"] = enhancement
         if self.failure is not None:
             raise self.failure
         return self.previews[page_identifier]

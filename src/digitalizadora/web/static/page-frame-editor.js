@@ -24,8 +24,11 @@ const NO_FRAME_INDEX = -1;
 const FIRST_FRAME_INDEX = 0;
 
 class PageFrameEditor {
-  constructor(elements) {
+  // enhancement_source = {read_settings(), change_settings(changes)}: the dialog shows the two PDF enhancements of the
+  // saved settings and asks the page to change them; it never keeps a copy of its own.
+  constructor(elements, enhancement_source) {
     this.elements = elements;
+    this.enhancement_source = enhancement_source;
     this.session = null;
     this.overlay = create_frame_overlay();
   }
@@ -51,6 +54,12 @@ class PageFrameEditor {
     this.elements.frame_detect_button.addEventListener("click", () => this.detect_frames());
     this.elements.frame_clear_button.addEventListener("click", () => this.clear_frames());
     this.elements.frame_rotate_button.addEventListener("click", () => this.rotate_page());
+    bind_enhancement_slider(this.elements.frame_contrast_range, this.elements.frame_contrast_value, (level) =>
+      this.enhancement_source.change_settings({ [PDF_ENHANCEMENT_FIELDS.CONTRAST]: level }),
+    );
+    bind_enhancement_slider(this.elements.frame_sharpness_range, this.elements.frame_sharpness_value, (level) =>
+      this.enhancement_source.change_settings({ [PDF_ENHANCEMENT_FIELDS.SHARPNESS]: level }),
+    );
     this.elements.frame_cancel_button.addEventListener("click", () => this.close_with(CLOSE_OUTCOMES.CANCELLED));
     this.elements.frame_apply_button.addEventListener("click", () => this.apply_frames());
     page_frame_dialog.addEventListener("close", () => this.finish_session());
@@ -103,6 +112,7 @@ class PageFrameEditor {
       is_opening_status_shown: false,
       is_edit_pending: false,
     };
+    this.render_enhancement_controls();
     this.show_image();
     this.elements.page_frame_dialog.showModal();
     this.render();
@@ -214,9 +224,35 @@ class PageFrameEditor {
 
   show_image() {
     const session = this.session;
+    const preview_address = session.target.build_preview_address(session.rotation_degrees);
     this.elements.frame_stage.classList.add(LOADING_STAGE_CLASS);
     this.elements.frame_image.alt = session.target.image_alt_text;
-    this.elements.frame_image.src = session.target.build_preview_address(session.rotation_degrees);
+    this.elements.frame_image.src = preview_address;
+    session.shown_preview_address = preview_address;
+  }
+
+  render_enhancement_controls() {
+    const controls = describe_pdf_enhancement_controls(this.enhancement_source.read_settings());
+    const { frame_contrast_range, frame_sharpness_range, frame_enhancement_note } = this.elements;
+    show_enhancement_level(frame_contrast_range, this.elements.frame_contrast_value, controls.contrast_level);
+    show_enhancement_level(frame_sharpness_range, this.elements.frame_sharpness_value, controls.sharpness_level);
+    frame_contrast_range.disabled = !controls.are_enabled;
+    frame_sharpness_range.disabled = !controls.are_enabled;
+    frame_enhancement_note.hidden = controls.note_text === null;
+    frame_enhancement_note.textContent = controls.note_text ?? "";
+  }
+
+  // Called by the page whenever the saved settings change: the two choices follow them and, when the open view would
+  // now be asked for with another address, the picture is loaded again to show the effect.
+  refresh_enhancement() {
+    this.render_enhancement_controls();
+    const session = this.session;
+    if (session === null) {
+      return;
+    }
+    if (session.target.build_preview_address(session.rotation_degrees) !== session.shown_preview_address) {
+      this.show_image();
+    }
   }
 
   mark_image_ready() {

@@ -279,7 +279,8 @@ button:disabled {
   gap: 0.375rem;
 }
 
-.quality-group {
+.quality-group,
+.enhancement-group {
   display: grid;
   gap: 0.75rem;
   margin: 0;
@@ -288,7 +289,8 @@ button:disabled {
   border-radius: var(--radius-control);
 }
 
-.quality-group legend {
+.quality-group legend,
+.enhancement-group legend {
   padding: 0 0.5rem;
   font-weight: 600;
 }
@@ -882,6 +884,29 @@ button[aria-busy="true"]:disabled {
 .frame-limits {
   margin-bottom: 0.5rem;
   font-size: 0.875rem;
+}
+
+.frame-enhancement-group {
+  margin-bottom: 0.75rem;
+}
+
+.enhancement-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.enhancement-slider input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.enhancement-slider output {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .frame-status {

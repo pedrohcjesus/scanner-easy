@@ -84,43 +84,89 @@ RENDER_CASES = [
 ACTIVITY_CASES = [
     pytest.param("can_edit_document(page_activity({}))", True, id="edit-when-idle"),
     pytest.param("can_edit_document(page_activity({scan_phase: 'scanning'}))", False, id="no-edit-during-a-scan"),
-    pytest.param("can_edit_document(page_activity({is_start_request_pending: true}))", False,
-                 id="no-edit-while-a-page-request-is-pending"),
-    pytest.param("can_edit_document(page_activity({is_edit_request_pending: true}))", False,
-                 id="no-edit-while-an-edit-is-pending"),
+    pytest.param(
+        "can_edit_document(page_activity({is_start_request_pending: true}))",
+        False,
+        id="no-edit-while-a-page-request-is-pending",
+    ),
+    pytest.param(
+        "can_edit_document(page_activity({is_edit_request_pending: true}))",
+        False,
+        id="no-edit-while-an-edit-is-pending",
+    ),
     pytest.param("can_start_document_page(page_activity({}))", True, id="page-when-idle"),
-    pytest.param("can_start_document_page(page_activity({is_edit_request_pending: true}))", False,
-                 id="no-page-while-finalizing"),
+    pytest.param(
+        "can_start_document_page(page_activity({is_edit_request_pending: true}))", False, id="no-page-while-finalizing"
+    ),
     pytest.param("can_start_document_page(page_activity({scan_phase: 'saving'}))", False, id="no-page-during-a-scan"),
-    pytest.param("can_start_document_page(page_activity({is_start_request_pending: true}))", False,
-                 id="no-page-while-a-page-request-is-pending"),
+    pytest.param(
+        "can_start_document_page(page_activity({is_start_request_pending: true}))",
+        False,
+        id="no-page-while-a-page-request-is-pending",
+    ),
 ]
 
 DOCUMENT_KEY_CASES = [
-    pytest.param("decide_document_key_action(key_on('Backspace', PAGE_BODY), document_activity({}))",
-                 "discard_last_page", id="backspace-on-the-page"),
-    pytest.param("decide_document_key_action(key_on('Backspace', TEXT_FIELD), document_activity({}))",
-                 "ignore", id="backspace-in-a-text-field"),
-    pytest.param("decide_document_key_action(key_on('Backspace', EDITABLE_AREA), document_activity({}))",
-                 "ignore", id="backspace-in-editable-content"),
-    pytest.param("decide_document_key_action(key_on('Backspace', OTHER_BUTTON), document_activity({}))",
-                 "discard_last_page", id="backspace-on-another-button"),
-    pytest.param("decide_document_key_action(key_on('Enter', SCAN_BUTTON), document_activity({}))",
-                 "request_finalize", id="enter-on-the-scan-button"),
-    pytest.param("decide_document_key_action(key_on('NumpadEnter', PAGE_BODY), document_activity({}))",
-                 "request_finalize", id="numpad-enter-on-the-page"),
-    pytest.param("decide_document_key_action(key_on('Enter', OTHER_BUTTON), document_activity({}))",
-                 "ignore", id="enter-on-the-delete-button"),
-    pytest.param("decide_document_key_action(key_on('Enter', TEXT_FIELD), document_activity({}))",
-                 "ignore", id="enter-in-a-text-field"),
-    pytest.param("decide_document_key_action(repeated_key_on('Backspace', PAGE_BODY), document_activity({}))",
-                 "suppress", id="held-backspace"),
-    pytest.param("decide_document_key_action(repeated_key_on('Enter', SCAN_BUTTON), document_activity({}))",
-                 "suppress", id="held-enter"),
-    pytest.param("decide_document_key_action(key_on('Enter', SCAN_BUTTON), document_activity({page_count: 0}))",
-                 "suppress", id="enter-on-the-scan-button-without-pages"),
-    pytest.param("decide_document_key_action(key_on('Backspace', PAGE_BODY), document_activity({can_edit: false}))",
-                 "suppress", id="backspace-while-editing-is-blocked"),
+    pytest.param(
+        "decide_document_key_action(key_on('Backspace', PAGE_BODY), document_activity({}))",
+        "discard_last_page",
+        id="backspace-on-the-page",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('Backspace', TEXT_FIELD), document_activity({}))",
+        "ignore",
+        id="backspace-in-a-text-field",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('Backspace', EDITABLE_AREA), document_activity({}))",
+        "ignore",
+        id="backspace-in-editable-content",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('Backspace', OTHER_BUTTON), document_activity({}))",
+        "discard_last_page",
+        id="backspace-on-another-button",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('Enter', SCAN_BUTTON), document_activity({}))",
+        "request_finalize",
+        id="enter-on-the-scan-button",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('NumpadEnter', PAGE_BODY), document_activity({}))",
+        "request_finalize",
+        id="numpad-enter-on-the-page",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('Enter', OTHER_BUTTON), document_activity({}))",
+        "ignore",
+        id="enter-on-the-delete-button",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('Enter', TEXT_FIELD), document_activity({}))",
+        "ignore",
+        id="enter-in-a-text-field",
+    ),
+    pytest.param(
+        "decide_document_key_action(repeated_key_on('Backspace', PAGE_BODY), document_activity({}))",
+        "suppress",
+        id="held-backspace",
+    ),
+    pytest.param(
+        "decide_document_key_action(repeated_key_on('Enter', SCAN_BUTTON), document_activity({}))",
+        "suppress",
+        id="held-enter",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('Enter', SCAN_BUTTON), document_activity({page_count: 0}))",
+        "suppress",
+        id="enter-on-the-scan-button-without-pages",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('Backspace', PAGE_BODY), document_activity({can_edit: false}))",
+        "suppress",
+        id="backspace-while-editing-is-blocked",
+    ),
     pytest.param(
         "decide_document_key_action(key_on('Enter', PAGE_BODY), document_activity({is_confirmation_open: true}))",
         "ignore",
@@ -131,50 +177,86 @@ DOCUMENT_KEY_CASES = [
         "ignore",
         id="single-mode",
     ),
-    pytest.param("decide_document_key_action(key_on('Escape', PAGE_BODY), document_activity({}))",
-                 "focus_scan_button", id="escape-on-the-page"),
-    pytest.param("decide_document_key_action(key_on('Escape', TEXT_FIELD), document_activity({}))",
-                 "focus_scan_button", id="escape-in-the-name-field"),
-    pytest.param("decide_document_key_action(key_on('Space', PAGE_BODY), document_activity({}))",
-                 "ignore", id="space-keeps-its-own-rule"),
-    pytest.param("decide_document_key_action(key_on('KeyA', PAGE_BODY), document_activity({}))",
-                 "ignore", id="other-key"),
+    pytest.param(
+        "decide_document_key_action(key_on('Escape', PAGE_BODY), document_activity({}))",
+        "focus_scan_button",
+        id="escape-on-the-page",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('Escape', TEXT_FIELD), document_activity({}))",
+        "focus_scan_button",
+        id="escape-in-the-name-field",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('Space', PAGE_BODY), document_activity({}))",
+        "ignore",
+        id="space-keeps-its-own-rule",
+    ),
+    pytest.param(
+        "decide_document_key_action(key_on('KeyA', PAGE_BODY), document_activity({}))", "ignore", id="other-key"
+    ),
 ]
 
 CONFIRMATION_KEY_CASES = [
-    pytest.param("decide_confirmation_key_action(key_on('Escape', OTHER_BUTTON), {is_armed: false})",
-                 "ignore", id="escape-closes-even-before-arming"),
-    pytest.param("decide_confirmation_key_action(repeated_key_on('Enter', OTHER_BUTTON), {is_armed: true})",
-                 "suppress", id="held-enter"),
-    pytest.param("decide_confirmation_key_action(key_on('Space', OTHER_BUTTON), {is_armed: true})",
-                 "suppress", id="space"),
-    pytest.param("decide_confirmation_key_action(key_on('Enter', OTHER_BUTTON), {is_armed: false})",
-                 "suppress", id="enter-before-arming"),
-    pytest.param("decide_confirmation_key_action(key_on('Enter', OTHER_BUTTON), {is_armed: true})",
-                 "ignore", id="enter-once-armed"),
+    pytest.param(
+        "decide_confirmation_key_action(key_on('Escape', OTHER_BUTTON), {is_armed: false})",
+        "ignore",
+        id="escape-closes-even-before-arming",
+    ),
+    pytest.param(
+        "decide_confirmation_key_action(repeated_key_on('Enter', OTHER_BUTTON), {is_armed: true})",
+        "suppress",
+        id="held-enter",
+    ),
+    pytest.param(
+        "decide_confirmation_key_action(key_on('Space', OTHER_BUTTON), {is_armed: true})", "suppress", id="space"
+    ),
+    pytest.param(
+        "decide_confirmation_key_action(key_on('Enter', OTHER_BUTTON), {is_armed: false})",
+        "suppress",
+        id="enter-before-arming",
+    ),
+    pytest.param(
+        "decide_confirmation_key_action(key_on('Enter', OTHER_BUTTON), {is_armed: true})",
+        "ignore",
+        id="enter-once-armed",
+    ),
 ]
 
 FOCUS_CASES = [
-    pytest.param("decide_focus_after_action(action_context({action: 'discard_last'}))", FOCUS_ON_SCAN_BUTTON,
-                 id="discard-last-by-keyboard"),
-    pytest.param("decide_focus_after_action(action_context({action: 'name_saved'}))", FOCUS_ON_SCAN_BUTTON,
-                 id="name-saved"),
-    pytest.param("decide_focus_after_action(action_context({action: 'dialog_closed'}))", FOCUS_ON_SCAN_BUTTON,
-                 id="dialog-closed"),
-    pytest.param("decide_focus_after_action(action_context({action: 'finalized'}))", FOCUS_ON_SCAN_BUTTON,
-                 id="finalized"),
-    pytest.param("decide_focus_after_action(action_context({action: 'cancelled'}))", FOCUS_ON_SCAN_BUTTON,
-                 id="cancelled"),
+    pytest.param(
+        "decide_focus_after_action(action_context({action: 'discard_last'}))",
+        FOCUS_ON_SCAN_BUTTON,
+        id="discard-last-by-keyboard",
+    ),
+    pytest.param(
+        "decide_focus_after_action(action_context({action: 'name_saved'}))", FOCUS_ON_SCAN_BUTTON, id="name-saved"
+    ),
+    pytest.param(
+        "decide_focus_after_action(action_context({action: 'dialog_closed'}))", FOCUS_ON_SCAN_BUTTON, id="dialog-closed"
+    ),
+    pytest.param(
+        "decide_focus_after_action(action_context({action: 'finalized'}))", FOCUS_ON_SCAN_BUTTON, id="finalized"
+    ),
+    pytest.param(
+        "decide_focus_after_action(action_context({action: 'cancelled'}))", FOCUS_ON_SCAN_BUTTON, id="cancelled"
+    ),
     pytest.param("decide_focus_after_action(action_context({action: 'drop'}))", FOCUS_ON_SCAN_BUTTON, id="drop"),
-    pytest.param("decide_focus_after_action(action_context({is_keyboard_initiated: false}))", FOCUS_ON_SCAN_BUTTON,
-                 id="move-by-pointer"),
+    pytest.param(
+        "decide_focus_after_action(action_context({is_keyboard_initiated: false}))",
+        FOCUS_ON_SCAN_BUTTON,
+        id="move-by-pointer",
+    ),
     pytest.param(
         "decide_focus_after_action(action_context({action: 'delete', is_keyboard_initiated: false}))",
         FOCUS_ON_SCAN_BUTTON,
         id="delete-by-pointer",
     ),
-    pytest.param("decide_focus_after_action(action_context({}))", {"target": "same_button", "page_identifier": "b"},
-                 id="move-by-keyboard"),
+    pytest.param(
+        "decide_focus_after_action(action_context({}))",
+        {"target": "same_button", "page_identifier": "b"},
+        id="move-by-keyboard",
+    ),
     pytest.param(
         "decide_focus_after_action(action_context({action: 'rotate'}))",
         {"target": "rotate_button", "page_identifier": "b"},
@@ -211,19 +293,29 @@ FOCUS_CASES = [
 
 DOCUMENT_EVENT_CASES = [
     pytest.param("next_document_event(null, observation({}), 'page_added')", "none", id="first-observation"),
-    pytest.param("next_document_event(observation({}), observation({draft_session: 's2'}), 'edited')", "none",
-                 id="other-session"),
-    pytest.param("next_document_event(observation({}), observation({capture_mode: 'single'}), 'page_failed')",
-                 "edited", id="mode-changed"),
+    pytest.param(
+        "next_document_event(observation({}), observation({draft_session: 's2'}), 'edited')", "none", id="other-session"
+    ),
+    pytest.param(
+        "next_document_event(observation({}), observation({capture_mode: 'single'}), 'page_failed')",
+        "edited",
+        id="mode-changed",
+    ),
     pytest.param(
         "next_document_event(observation({}), observation({page_count: 3, scans_completed: 6, revision: 4}), 'none')",
         "page_added",
         id="page-added",
     ),
-    pytest.param("next_document_event(observation({}), observation({page_count: 3, revision: 4}), 'none')", "edited",
-                 id="more-pages-without-a-scan"),
-    pytest.param("next_document_event(observation({}), observation({scans_completed: 6}), 'page_added')",
-                 "page_added", id="quick-scan-keeps-the-event"),
+    pytest.param(
+        "next_document_event(observation({}), observation({page_count: 3, revision: 4}), 'none')",
+        "edited",
+        id="more-pages-without-a-scan",
+    ),
+    pytest.param(
+        "next_document_event(observation({}), observation({scans_completed: 6}), 'page_added')",
+        "page_added",
+        id="quick-scan-keeps-the-event",
+    ),
     pytest.param(
         "next_document_event(observation({}), observation({last_error_code: 'scanner_unreachable'}), 'none')",
         "page_failed",
@@ -235,53 +327,92 @@ DOCUMENT_EVENT_CASES = [
         "page_failed",
         id="error-still-there",
     ),
-    pytest.param("next_document_event(observation({}), observation({revision: 4}), 'page_failed')", "edited",
-                 id="revision-changed"),
-    pytest.param("next_document_event(observation({}), observation({}), 'page_added')", "page_added",
-                 id="nothing-changed"),
+    pytest.param(
+        "next_document_event(observation({}), observation({revision: 4}), 'page_failed')",
+        "edited",
+        id="revision-changed",
+    ),
+    pytest.param(
+        "next_document_event(observation({}), observation({}), 'page_added')", "page_added", id="nothing-changed"
+    ),
 ]
 
 NAME_CASES = [
     pytest.param("decide_name_field_after_draft_end('finalized')", "clear", id="field-after-finalizing"),
     pytest.param("decide_name_field_after_draft_end('cancelled')", "clear", id="field-after-cancelling"),
-    pytest.param("decide_name_field_after_draft_end('last_page_removed_here')", "keep",
-                 id="field-after-removing-the-last-page-here"),
+    pytest.param(
+        "decide_name_field_after_draft_end('last_page_removed_here')",
+        "keep",
+        id="field-after-removing-the-last-page-here",
+    ),
     pytest.param("decide_name_field_after_draft_end('ended_elsewhere')", "clear", id="field-after-an-end-elsewhere"),
-    pytest.param("decide_name_to_send({typed_name: '  Contrato  ', saved_name: '', document_exists: true})",
-                 "Contrato", id="trimmed-new-name"),
-    pytest.param("decide_name_to_send({typed_name: 'Contrato ', saved_name: 'Contrato', document_exists: true})",
-                 None, id="name-already-saved"),
-    pytest.param("decide_name_to_send({typed_name: 'Contrato', saved_name: '', document_exists: false})", None,
-                 id="no-document-yet"),
-    pytest.param("decide_name_to_send({typed_name: '   ', saved_name: 'Contrato', document_exists: true})", "",
-                 id="cleared-name-goes-back-to-automatic"),
-    pytest.param("decide_name_to_send({typed_name: '', saved_name: '', document_exists: true})", None,
-                 id="empty-and-automatic"),
+    pytest.param(
+        "decide_name_to_send({typed_name: '  Contrato  ', saved_name: '', document_exists: true})",
+        "Contrato",
+        id="trimmed-new-name",
+    ),
+    pytest.param(
+        "decide_name_to_send({typed_name: 'Contrato ', saved_name: 'Contrato', document_exists: true})",
+        None,
+        id="name-already-saved",
+    ),
+    pytest.param(
+        "decide_name_to_send({typed_name: 'Contrato', saved_name: '', document_exists: false})",
+        None,
+        id="no-document-yet",
+    ),
+    pytest.param(
+        "decide_name_to_send({typed_name: '   ', saved_name: 'Contrato', document_exists: true})",
+        "",
+        id="cleared-name-goes-back-to-automatic",
+    ),
+    pytest.param(
+        "decide_name_to_send({typed_name: '', saved_name: '', document_exists: true})", None, id="empty-and-automatic"
+    ),
 ]
 
 MODE_CASES = [
     pytest.param("should_switch_to_document_mode(mode_switch_check({}))", True, id="resumed-in-single-mode"),
-    pytest.param("should_switch_to_document_mode(mode_switch_check({capture_mode: 'document'}))", False,
-                 id="already-in-document-mode"),
-    pytest.param("should_switch_to_document_mode(mode_switch_check({recovery: null}))", False,
-                 id="without-recovery"),
-    pytest.param("should_switch_to_document_mode(mode_switch_check({recovery: recovery({outcome: 'pages_lost'})}))",
-                 False, id="nothing-resumed"),
-    pytest.param("should_switch_to_document_mode(mode_switch_check({switched_draft_session: 's1'}))", False,
-                 id="already-switched-for-this-session"),
-    pytest.param("should_switch_to_document_mode(mode_switch_check({switched_draft_session: 's0'}))", True,
-                 id="switched-for-an-older-session"),
+    pytest.param(
+        "should_switch_to_document_mode(mode_switch_check({capture_mode: 'document'}))",
+        False,
+        id="already-in-document-mode",
+    ),
+    pytest.param("should_switch_to_document_mode(mode_switch_check({recovery: null}))", False, id="without-recovery"),
+    pytest.param(
+        "should_switch_to_document_mode(mode_switch_check({recovery: recovery({outcome: 'pages_lost'})}))",
+        False,
+        id="nothing-resumed",
+    ),
+    pytest.param(
+        "should_switch_to_document_mode(mode_switch_check({switched_draft_session: 's1'}))",
+        False,
+        id="already-switched-for-this-session",
+    ),
+    pytest.param(
+        "should_switch_to_document_mode(mode_switch_check({switched_draft_session: 's0'}))",
+        True,
+        id="switched-for-an-older-session",
+    ),
 ]
 
 WARNING_CASES = [
-    pytest.param("should_warn_about_large_document({page_count: 300, estimated_size_in_bytes: 0})", False,
-                 id="300-pages"),
-    pytest.param("should_warn_about_large_document({page_count: 301, estimated_size_in_bytes: 0})", True,
-                 id="301-pages"),
-    pytest.param("should_warn_about_large_document({page_count: 2, estimated_size_in_bytes: 1024 ** 3})", False,
-                 id="exactly-1-gibibyte"),
-    pytest.param("should_warn_about_large_document({page_count: 2, estimated_size_in_bytes: 1024 ** 3 + 1})", True,
-                 id="above-1-gibibyte"),
+    pytest.param(
+        "should_warn_about_large_document({page_count: 300, estimated_size_in_bytes: 0})", False, id="300-pages"
+    ),
+    pytest.param(
+        "should_warn_about_large_document({page_count: 301, estimated_size_in_bytes: 0})", True, id="301-pages"
+    ),
+    pytest.param(
+        "should_warn_about_large_document({page_count: 2, estimated_size_in_bytes: 1024 ** 3})",
+        False,
+        id="exactly-1-gibibyte",
+    ),
+    pytest.param(
+        "should_warn_about_large_document({page_count: 2, estimated_size_in_bytes: 1024 ** 3 + 1})",
+        True,
+        id="above-1-gibibyte",
+    ),
     pytest.param(
         "should_warn_about_draft_storage({free_space_in_bytes: 5, estimated_pages_remaining: 2, available: true})",
         True,
@@ -314,28 +445,50 @@ DURATION_AND_COUNT_CASES = [
 ]
 
 STATUS_CASES = [
-    pytest.param("describe_document_status('preparing', document_progress({}))", "Preparando a página 3…",
-                 id="preparing"),
-    pytest.param("describe_document_status('scanning', document_progress({dots_per_inch: 600}))",
-                 "Digitalizando a página 3… (cerca de 75 s)", id="scanning-at-600-dpi"),
-    pytest.param("describe_document_status('scanning', document_progress({dots_per_inch: 1200}))",
-                 "Digitalizando a página 3… (vários minutos)", id="scanning-at-1200-dpi"),
+    pytest.param(
+        "describe_document_status('preparing', document_progress({}))", "Preparando a página 3…", id="preparing"
+    ),
+    pytest.param(
+        "describe_document_status('scanning', document_progress({dots_per_inch: 600}))",
+        "Digitalizando a página 3… (cerca de 75 s)",
+        id="scanning-at-600-dpi",
+    ),
+    pytest.param(
+        "describe_document_status('scanning', document_progress({dots_per_inch: 1200}))",
+        "Digitalizando a página 3… (vários minutos)",
+        id="scanning-at-1200-dpi",
+    ),
     pytest.param("describe_document_status('saving', document_progress({}))", "Guardando a página 3…", id="saving"),
-    pytest.param("describe_document_status('idle', document_progress({is_finalizing: true}))",
-                 "Salvando o PDF (2 páginas)…", id="finalizing"),
-    pytest.param("describe_document_status('idle', document_progress({page_count: 1, is_finalizing: true}))",
-                 "Salvando o PDF (1 página)…", id="finalizing-one-page"),
+    pytest.param(
+        "describe_document_status('idle', document_progress({is_finalizing: true}))",
+        "Salvando o PDF (2 páginas)…",
+        id="finalizing",
+    ),
+    pytest.param(
+        "describe_document_status('idle', document_progress({page_count: 1, is_finalizing: true}))",
+        "Salvando o PDF (1 página)…",
+        id="finalizing-one-page",
+    ),
     pytest.param(
         "describe_document_status('idle', document_progress({last_event: 'page_failed'}))",
         "A última página não foi adicionada. Coloque a folha de novo e aperte Espaço.",
         id="page-failed",
     ),
-    pytest.param("describe_document_status('idle', document_progress({last_event: 'page_added'}))",
-                 f"Página 2 adicionada. {NEXT_SHEET_TEXT}", id="page-added"),
-    pytest.param("describe_document_status('idle', document_progress({last_event: 'edited'}))",
-                 f"2 páginas no documento. {NEXT_SHEET_TEXT}", id="edited"),
-    pytest.param("describe_document_status('idle', document_progress({page_count: 1}))",
-                 f"1 página no documento. {NEXT_SHEET_TEXT}", id="one-page"),
+    pytest.param(
+        "describe_document_status('idle', document_progress({last_event: 'page_added'}))",
+        f"Página 2 adicionada. {NEXT_SHEET_TEXT}",
+        id="page-added",
+    ),
+    pytest.param(
+        "describe_document_status('idle', document_progress({last_event: 'edited'}))",
+        f"2 páginas no documento. {NEXT_SHEET_TEXT}",
+        id="edited",
+    ),
+    pytest.param(
+        "describe_document_status('idle', document_progress({page_count: 1}))",
+        f"1 página no documento. {NEXT_SHEET_TEXT}",
+        id="one-page",
+    ),
     pytest.param(
         "describe_document_status('idle', document_progress({page_count: 0}))",
         "Modo Documento: coloque a primeira folha no vidro e aperte Espaço.",
@@ -344,28 +497,53 @@ STATUS_CASES = [
 ]
 
 REMOVAL_AND_MOVE_CASES = [
-    pytest.param("describe_page_removal({action: 'discard_last', position: 12, remaining_page_count: 11})",
-                 "Página 12 descartada. O documento tem 11 páginas.", id="discarded"),
-    pytest.param("describe_page_removal({action: 'delete', position: 5, remaining_page_count: 11})",
-                 "Página 5 excluída. O documento tem 11 páginas.", id="deleted"),
-    pytest.param("describe_page_removal({action: 'delete', position: 2, remaining_page_count: 1})",
-                 "Página 2 excluída. O documento tem 1 página.", id="one-page-left"),
-    pytest.param("describe_page_removal({action: 'delete', position: 1, remaining_page_count: 0})",
-                 "Página 1 excluída. O documento foi encerrado.", id="document-ended"),
+    pytest.param(
+        "describe_page_removal({action: 'discard_last', position: 12, remaining_page_count: 11})",
+        "Página 12 descartada. O documento tem 11 páginas.",
+        id="discarded",
+    ),
+    pytest.param(
+        "describe_page_removal({action: 'delete', position: 5, remaining_page_count: 11})",
+        "Página 5 excluída. O documento tem 11 páginas.",
+        id="deleted",
+    ),
+    pytest.param(
+        "describe_page_removal({action: 'delete', position: 2, remaining_page_count: 1})",
+        "Página 2 excluída. O documento tem 1 página.",
+        id="one-page-left",
+    ),
+    pytest.param(
+        "describe_page_removal({action: 'delete', position: 1, remaining_page_count: 0})",
+        "Página 1 excluída. O documento foi encerrado.",
+        id="document-ended",
+    ),
     pytest.param("describe_page_move(3, 2)", "Página 3 movida para a posição 2", id="moved"),
-    pytest.param("describe_page_rotation({position: 3, rotation_degrees: 90})",
-                 "Página 3 girada 90° para a direita (total: 90°).", id="rotated"),
-    pytest.param("describe_page_rotation({position: 3, rotation_degrees: 270})",
-                 "Página 3 girada 90° para a direita (total: 270°).", id="rotated-three-times"),
-    pytest.param("describe_page_rotation({position: 3, rotation_degrees: 0})",
-                 "Página 3 girada 90° para a direita (de volta à posição original).", id="rotated-full-circle"),
+    pytest.param(
+        "describe_page_rotation({position: 3, rotation_degrees: 90})",
+        "Página 3 girada 90° para a direita (total: 90°).",
+        id="rotated",
+    ),
+    pytest.param(
+        "describe_page_rotation({position: 3, rotation_degrees: 270})",
+        "Página 3 girada 90° para a direita (total: 270°).",
+        id="rotated-three-times",
+    ),
+    pytest.param(
+        "describe_page_rotation({position: 3, rotation_degrees: 0})",
+        "Página 3 girada 90° para a direita (de volta à posição original).",
+        id="rotated-full-circle",
+    ),
 ]
 
 RECOVERY_CASES = [
-    pytest.param("describe_recovery(recovery({}))", "Documento em andamento recuperado: 41 páginas.",
-                 id="resumed-without-losses"),
-    pytest.param("describe_recovery(recovery({kept_page_count: 1}))", "Documento em andamento recuperado: 1 página.",
-                 id="resumed-one-page"),
+    pytest.param(
+        "describe_recovery(recovery({}))", "Documento em andamento recuperado: 41 páginas.", id="resumed-without-losses"
+    ),
+    pytest.param(
+        "describe_recovery(recovery({kept_page_count: 1}))",
+        "Documento em andamento recuperado: 1 página.",
+        id="resumed-one-page",
+    ),
     pytest.param(
         "describe_recovery(recovery({dropped_page_positions: [37]}))",
         "Documento em andamento recuperado: 41 páginas. A página 37 não pôde ser recuperada; digitalize-a de novo.",

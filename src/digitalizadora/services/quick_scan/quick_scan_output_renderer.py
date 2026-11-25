@@ -2,7 +2,9 @@ from dataclasses import dataclass
 from typing import BinaryIO
 
 from digitalizadora.domain.imaging.page_framing import PageFraming
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.domain.output.encoded_scan import EncodedScan
+from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.services.imaging.page_framing_renderer import FrameRenderRequest, PageFramingRenderer
 from digitalizadora.services.output.scan_encoder import OutputIdentity, ScanEncoder
 
@@ -11,6 +13,14 @@ from digitalizadora.services.output.scan_encoder import OutputIdentity, ScanEnco
 class OutputsRequest:
     framing: PageFraming
     identity: OutputIdentity
+    enhancement: PdfEnhancement = NO_PDF_ENHANCEMENT
+
+    @property
+    def enhancement_to_apply(self) -> PdfEnhancement:
+        """Only a PDF is enhanced: a JPG always comes out as the scanner made it, whatever the user has chosen."""
+        if self.identity.output_format is OutputFormat.PDF:
+            return self.enhancement
+        return NO_PDF_ENHANCEMENT
 
 
 class QuickScanOutputRenderer:
@@ -25,7 +35,7 @@ class QuickScanOutputRenderer:
         outputs = []
         for frame_index in range(request.framing.output_count):
             master.seek(0)
-            frame_request = FrameRenderRequest(request.framing, frame_index)
+            frame_request = FrameRenderRequest(request.framing, frame_index, request.enhancement_to_apply)
             output_jpeg = self._page_framing_renderer.render_jpeg(master, frame_request)
             outputs.append(self._scan_encoder.wrap_output(output_jpeg, request.identity))
         return tuple(outputs)

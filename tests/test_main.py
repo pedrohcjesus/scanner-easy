@@ -97,9 +97,7 @@ def test_relative_output_folder_is_explained_and_fails(tmp_path: Path, capsys: p
     assert (exit_code, "DIGITALIZADORA_OUTPUT_FOLDER" in capsys.readouterr().out) == (1, True)
 
 
-def test_port_in_use_is_explained_in_portuguese_and_fails(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_port_in_use_is_explained_in_portuguese_and_fails(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
         listener.bind((LOOPBACK_HOST, 0))
         listener.listen()
@@ -135,9 +133,7 @@ def test_run_application_tells_how_to_open_the_page(
     assert (f"http://{LOOPBACK_HOST}:{port}" in output, "Terminal aberta" in output) == (True, True)
 
 
-def test_port_in_use_tells_to_use_the_window_already_open(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_port_in_use_tells_to_use_the_window_already_open(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
         listener.bind((LOOPBACK_HOST, 0))
         listener.listen()

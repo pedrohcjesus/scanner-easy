@@ -74,8 +74,7 @@ STATUS_TEMPLATE = (
 
 
 ENTITY_DOCUMENT = (
-    b'<?xml version="1.0"?><!DOCTYPE bomb [<!ENTITY laugh "ha">]>'
-    b"<ScannerStatus><State>&laugh;</State></ScannerStatus>"
+    b'<?xml version="1.0"?><!DOCTYPE bomb [<!ENTITY laugh "ha">]><ScannerStatus><State>&laugh;</State></ScannerStatus>'
 )
 UTF16_ENTITY_DOCUMENT = (
     '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE bomb [<!ENTITY laugh "ha">]>'
@@ -213,9 +212,7 @@ def test_units_per_inch_is_three_hundred() -> None:
         (ScanSettings(5000, ColorMode.GRAYSCALE), "Grayscale8", 1200),
     ],
 )
-def test_scan_settings_xml_is_exact(
-    settings: ScanSettings, expected_color_mode: str, expected_resolution: int
-) -> None:
+def test_scan_settings_xml_is_exact(settings: ScanSettings, expected_color_mode: str, expected_resolution: int) -> None:
     document = build_scan_settings_xml(settings, load_capabilities())
 
     assert document == EXPECTED_SCAN_SETTINGS_TEMPLATE.format(
@@ -230,9 +227,7 @@ def test_scan_settings_xml_is_a_single_line() -> None:
 
 
 def test_scan_settings_xml_uses_the_platen_size_of_the_scanner() -> None:
-    capabilities = dataclasses.replace(
-        load_capabilities(), platen_maximum_width=2549, platen_maximum_height=3507
-    )
+    capabilities = dataclasses.replace(load_capabilities(), platen_maximum_width=2549, platen_maximum_height=3507)
 
     document = build_scan_settings_xml(ScanSettings(300, ColorMode.COLOR), capabilities)
 
@@ -250,9 +245,7 @@ def test_scan_settings_xml_rejects_an_unsupported_grayscale_mode(
 
 
 def test_scan_settings_xml_rejects_a_scanner_without_color() -> None:
-    capabilities = dataclasses.replace(
-        load_capabilities(), supported_color_modes=("Grayscale8", "BlackAndWhite1")
-    )
+    capabilities = dataclasses.replace(load_capabilities(), supported_color_modes=("Grayscale8", "BlackAndWhite1"))
 
     with pytest.raises(ScanRejectedError, match="RGB24"):
         build_scan_settings_xml(ScanSettings(300, ColorMode.COLOR), capabilities)
@@ -262,9 +255,7 @@ def test_scan_settings_xml_rejects_a_scanner_without_color() -> None:
 def test_scan_settings_xml_rejects_a_scanner_that_does_not_offer_jpeg(
     document_formats: tuple[str, ...],
 ) -> None:
-    capabilities = dataclasses.replace(
-        load_capabilities(), supported_document_formats=document_formats
-    )
+    capabilities = dataclasses.replace(load_capabilities(), supported_document_formats=document_formats)
 
     with pytest.raises(ScanRejectedError, match="image/jpeg"):
         build_scan_settings_xml(ScanSettings(300, ColorMode.COLOR), capabilities)
@@ -290,9 +281,7 @@ def test_scan_settings_xml_keeps_the_request_when_the_scanner_lists_no_resolutio
         ("", ScannerState.UNKNOWN),
     ],
 )
-def test_status_parse_maps_the_state_name(
-    escl_state_name: str, expected_state: ScannerState
-) -> None:
+def test_status_parse_maps_the_state_name(escl_state_name: str, expected_state: ScannerState) -> None:
     document = STATUS_TEMPLATE.format(state=escl_state_name).encode("utf-8")
 
     assert parse_scanner_status(document).state is expected_state

@@ -79,6 +79,8 @@ SETTINGS_BODY = {
     "capture_mode": "single",
     "auto_crop": False,
     "crop_margin": True,
+    "pdf_contrast_level": 0,
+    "pdf_sharpness_level": 0,
 }
 CONNECTED_STATE = PrinterConnectionState(
     connected=True,
@@ -181,9 +183,7 @@ def client(parts: ApplicationParts, static_directory: Path) -> TestClient:
 
 
 @pytest.fixture
-def client_that_answers_server_errors(
-    parts: ApplicationParts, static_directory: Path
-) -> TestClient:
+def client_that_answers_server_errors(parts: ApplicationParts, static_directory: Path) -> TestClient:
     application = build_application(parts, static_directory)
     return TestClient(application, base_url=TEST_BASE_ADDRESS, raise_server_exceptions=False)
 
@@ -287,9 +287,7 @@ def test_put_with_an_incomplete_body_answers_422_in_the_error_shape(client: Test
 
 
 def test_put_with_a_capture_mode_that_is_not_text_answers_422_in_the_error_shape(client: TestClient) -> None:
-    response = client.put(
-        "/api/settings", json={**SETTINGS_BODY, "capture_mode": 1}, headers=STATE_CHANGING_HEADERS
-    )
+    response = client.put("/api/settings", json={**SETTINGS_BODY, "capture_mode": 1}, headers=STATE_CHANGING_HEADERS)
 
     assert (response.status_code, response.json()) == (
         HTTPStatus.UNPROCESSABLE_ENTITY,
@@ -341,11 +339,9 @@ def test_unexpected_failure_is_logged_with_its_traceback(
 
     client_that_answers_server_errors.get("/api/printer")
 
-    assert [
-        record.exc_info is not None
-        for record in caplog.records
-        if record.name.startswith("digitalizadora")
-    ] == [True]
+    assert [record.exc_info is not None for record in caplog.records if record.name.startswith("digitalizadora")] == [
+        True
+    ]
 
 
 def test_post_scans_answers_202_and_scans_once_with_the_saved_settings(
@@ -359,9 +355,7 @@ def test_post_scans_answers_202_and_scans_once_with_the_saved_settings(
     )
 
 
-def test_post_scans_answers_409_while_the_scan_service_is_busy(
-    client: TestClient, parts: ApplicationParts
-) -> None:
+def test_post_scans_answers_409_while_the_scan_service_is_busy(client: TestClient, parts: ApplicationParts) -> None:
     parts.scan_service.in_progress = True
 
     response = client.post("/api/scans", headers=STATE_CHANGING_HEADERS)
@@ -372,9 +366,7 @@ def test_post_scans_answers_409_while_the_scan_service_is_busy(
     )
 
 
-def test_post_scans_without_the_required_header_does_not_scan(
-    client: TestClient, parts: ApplicationParts
-) -> None:
+def test_post_scans_without_the_required_header_does_not_scan(client: TestClient, parts: ApplicationParts) -> None:
     client.post("/api/scans")
 
     assert parts.scan_service.requests == []
@@ -384,9 +376,7 @@ def test_thumbnail_is_404_before_a_stored_scan(client: TestClient) -> None:
     assert client.get("/api/scans/last/thumbnail").status_code == HTTPStatus.NOT_FOUND
 
 
-def test_thumbnail_is_served_after_a_stored_scan(
-    client: TestClient, parts: ApplicationParts
-) -> None:
+def test_thumbnail_is_served_after_a_stored_scan(client: TestClient, parts: ApplicationParts) -> None:
     thumbnail_jpeg = build_sample_jpeg()
     parts.progress_tracker.begin_scan(ScanRequest(ScanPreset.PHOTO.settings, OutputFormat.JPEG))
     parts.progress_tracker.mark_completed(StoredScan(build_last_scan(), thumbnail_jpeg))

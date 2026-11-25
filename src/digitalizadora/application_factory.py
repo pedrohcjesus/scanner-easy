@@ -94,9 +94,7 @@ class ErrorResponses:
         application.add_exception_handler(StarletteHTTPException, self.respond_to_http_error)
         application.add_exception_handler(Exception, self.respond_to_unexpected_error)
 
-    async def respond_to_invalid_body(
-        self, request: Request, error: RequestValidationError
-    ) -> JSONResponse:
+    async def respond_to_invalid_body(self, request: Request, error: RequestValidationError) -> JSONResponse:
         invalid_field_names = frozenset(str(detail["loc"][-1]) for detail in error.errors())
         error_code = find_validation_error_code(request.url.path, invalid_field_names)
         return JSONResponse(
@@ -104,9 +102,7 @@ class ErrorResponses:
             content=build_error_body(self._error_message_catalog, error_code),
         )
 
-    async def respond_to_http_error(
-        self, request: Request, error: StarletteHTTPException
-    ) -> JSONResponse:
+    async def respond_to_http_error(self, request: Request, error: StarletteHTTPException) -> JSONResponse:
         return JSONResponse(
             status_code=error.status_code,
             content=build_error_body(self._error_message_catalog, UNEXPECTED_ERROR_CODE),
@@ -127,9 +123,7 @@ class ErrorResponses:
         )
 
 
-def create_application(
-    controllers: ApplicationControllers, web_configuration: WebInterfaceConfiguration
-) -> FastAPI:
+def create_application(controllers: ApplicationControllers, web_configuration: WebInterfaceConfiguration) -> FastAPI:
     @asynccontextmanager
     async def run_lifespan(application: FastAPI) -> AsyncIterator[None]:
         yield
@@ -161,8 +155,6 @@ def create_application(
         return FileResponse(index_file, headers=REVALIDATE_ALWAYS_HEADERS)
 
     application.add_api_route("/", serve_index, methods=["GET"], include_in_schema=False)
-    application.mount(
-        STATIC_ROUTE, RevalidatedStaticFiles(directory=web_configuration.static_directory), name="static"
-    )
+    application.mount(STATIC_ROUTE, RevalidatedStaticFiles(directory=web_configuration.static_directory), name="static")
     application.add_middleware(LocalRequestGuard, allowed_hosts=web_configuration.allowed_hosts)
     return application

@@ -247,6 +247,16 @@ function collect_elements() {
     resolution_warning_text: document.getElementById("resolution-warning-text"),
     auto_crop_checkbox: document.getElementById("auto-crop-checkbox"),
     crop_margin_checkbox: document.getElementById("crop-margin-checkbox"),
+    pdf_contrast_range: document.getElementById("pdf-contrast-range"),
+    pdf_contrast_value: document.getElementById("pdf-contrast-value"),
+    pdf_sharpness_range: document.getElementById("pdf-sharpness-range"),
+    pdf_sharpness_value: document.getElementById("pdf-sharpness-value"),
+    pdf_enhancement_note: document.getElementById("pdf-enhancement-note"),
+    frame_contrast_range: document.getElementById("frame-contrast-range"),
+    frame_contrast_value: document.getElementById("frame-contrast-value"),
+    frame_sharpness_range: document.getElementById("frame-sharpness-range"),
+    frame_sharpness_value: document.getElementById("frame-sharpness-value"),
+    frame_enhancement_note: document.getElementById("frame-enhancement-note"),
     output_folder_input: document.getElementById("output-folder-input"),
     output_folder_save_button: document.getElementById("output-folder-save-button"),
     output_folder_message: document.getElementById("output-folder-message"),
@@ -308,9 +318,14 @@ function build_scan_page(elements) {
   const error_banner = new ErrorBanner(elements);
   let scan_page = null;
   // One frame editor serves both modes: whoever opens it is its owner for that session.
-  const frame_editor = new PageFrameEditor(elements);
+  const frame_editor = new PageFrameEditor(elements, {
+    read_settings: () => scan_page.saved_settings,
+    change_settings: (changes) => scan_page.change_adjustment(changes),
+  });
+  const read_enhancement_query = () => build_pdf_enhancement_query(scan_page.saved_settings);
   const document_panel = new DocumentPanel(elements, {
     send_request,
+    read_enhancement_query,
     format_byte_count,
     error_banner,
     frame_editor,
@@ -319,6 +334,7 @@ function build_scan_page(elements) {
   });
   const last_scan_panel = new LastScanPanel(elements, {
     send_request,
+    read_enhancement_query,
     format_byte_count,
     error_banner,
     frame_editor,
@@ -330,7 +346,7 @@ function build_scan_page(elements) {
     set_timeout: (callback, delay_milliseconds) => window.setTimeout(callback, delay_milliseconds),
     clear_timeout: (handle) => window.clearTimeout(handle),
   });
-  scan_page = new ScanPage(elements, { document_panel, last_scan_panel, error_banner, settings_feedback });
+  scan_page = new ScanPage(elements, { document_panel, last_scan_panel, error_banner, settings_feedback, frame_editor });
   return scan_page;
 }
 
@@ -341,6 +357,7 @@ class ScanPage {
     this.last_scan_panel = page_parts.last_scan_panel;
     this.error_banner = page_parts.error_banner;
     this.settings_feedback = page_parts.settings_feedback;
+    this.frame_editor = page_parts.frame_editor;
     this.scan_phase = IDLE_PHASE;
     this.is_start_request_pending = false;
     this.is_output_folder_save_pending = false;
@@ -398,6 +415,12 @@ class ScanPage {
     );
     this.elements.crop_margin_checkbox.addEventListener("change", () =>
       this.change_adjustment({ crop_margin: this.elements.crop_margin_checkbox.checked }),
+    );
+    bind_enhancement_slider(this.elements.pdf_contrast_range, this.elements.pdf_contrast_value, (level) =>
+      this.change_adjustment({ [PDF_ENHANCEMENT_FIELDS.CONTRAST]: level }),
+    );
+    bind_enhancement_slider(this.elements.pdf_sharpness_range, this.elements.pdf_sharpness_value, (level) =>
+      this.change_adjustment({ [PDF_ENHANCEMENT_FIELDS.SHARPNESS]: level }),
     );
   }
 
@@ -704,6 +727,19 @@ class ScanPage {
     this.render_quality_controls(settings);
     this.render_adjustment_controls(settings);
     this.render_capture_mode();
+    this.render_pdf_enhancement_controls(settings);
+    this.frame_editor.refresh_enhancement();
+  }
+
+  render_pdf_enhancement_controls(settings) {
+    const controls = describe_pdf_enhancement_controls(settings);
+    const { pdf_contrast_range, pdf_sharpness_range, pdf_enhancement_note } = this.elements;
+    show_enhancement_level(pdf_contrast_range, this.elements.pdf_contrast_value, controls.contrast_level);
+    show_enhancement_level(pdf_sharpness_range, this.elements.pdf_sharpness_value, controls.sharpness_level);
+    pdf_contrast_range.disabled = !controls.are_enabled;
+    pdf_sharpness_range.disabled = !controls.are_enabled;
+    pdf_enhancement_note.hidden = controls.note_text === null;
+    pdf_enhancement_note.textContent = controls.note_text ?? "";
   }
 
   render_quality_controls(settings) {

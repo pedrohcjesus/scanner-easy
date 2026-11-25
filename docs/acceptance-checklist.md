@@ -2,7 +2,7 @@
 
 Checklist manual, para rodar antes de aceitar uma versão ou depois de mudanças grandes. Veja também [desenvolvimento.md](desenvolvimento.md).
 
-Preencha a coluna **Resultado** com OK, FALHOU (e o que viu) ou N/A. Faça as partes nesta ordem: A (simulador, sem impressora), B (impressora real), C (documento de várias páginas: C.1 no simulador e C.2 na impressora real) e D (molduras, no simulador). As partes A e B usam o modo Rápido, o padrão. O Gate 0 já foi concluído em 2026-10-17 ([resultado](historico/gate-0-resultado-2026-10-17.md)); este checklist não repete nenhum passo dele.
+Preencha a coluna **Resultado** com OK, FALHOU (e o que viu) ou N/A. Faça as partes nesta ordem: A (simulador, sem impressora), B (impressora real), C (documento de várias páginas: C.1 no simulador e C.2 na impressora real), D (molduras, no simulador) e E (realce do PDF, no simulador). As partes A e B usam o modo Rápido, o padrão. O Gate 0 já foi concluído em 2026-10-17 ([resultado](historico/gate-0-resultado-2026-10-17.md)); este checklist não repete nenhum passo dele.
 
 **Porta.** Os passos usam o endereço padrão `http://127.0.0.1:8765`. Se o seu app de uso diário estiver aberto nessa porta, não o derrube: nas partes A, C.1 e D rode o app do teste com `DIGITALIZADORA_PORT=8770 make run-simulated` e troque `8765` por `8770` nos endereços e nas mensagens (o passo C23 já usa 8766 para a segunda cópia; escolha outra porta ali).
 
@@ -156,6 +156,21 @@ Antes de começar: `DIGITALIZADORA_SIMULATOR_SCENE=photos_two make simulator` nu
 | D13 | Desmarcar **Cortar automaticamente**, digitalizar, **Ampliar** (o foco começa em **Adicionar moldura**), adicionar, arrastar um canto, **Aplicar** | O primeiro arquivo é a imagem inteira, sem molduras; depois de aplicar, o arquivo mostra só a região |  |
 | D14 | Modo **Documento**, resolução 150 dpi, com o corte ligado, uma página, **Salvar** com Enter | A miniatura tem as duas molduras e o texto "2 molduras"; o rótulo diz "…com 2 molduras de corte (2 páginas no PDF)"; o PDF tem 2 páginas, uma por foto |  |
 | D15 | Celular (390 px de largura) e tema escuro | O painel e o diálogo cabem sem rolagem horizontal; as cores e os números das molduras continuam legíveis |  |
+
+## Parte E: realce do PDF, contraste e nitidez (simulador, sem impressora)
+
+Antes de começar: `make simulator` num Terminal e `make run-simulated` em outro; abrir `http://127.0.0.1:8765`.
+
+| # | O que fazer | Resultado esperado | Resultado |
+|---|---|---|---|
+| E1 | Olhar a caixa **Realce do PDF** nos ajustes | Duas barras, **Contraste mais definido** e **Mais nitidez**, as duas em 0 com o texto "Desligado" |  |
+| E2 | Modo **Rápido**, formato **PDF**, digitalizar, **Ampliar** | O diálogo mostra a página e, abaixo dela, as mesmas duas barras, em 0, com o aviso de que a imagem é da página inteira |  |
+| E3 | No diálogo, arrastar **Contraste mais definido** até 50 e soltar, depois até 100 | Enquanto arrasta, só o número ao lado muda; ao soltar a imagem recarrega. Em 50 o papel fica mais branco e o conteúdo mais escuro; em 100 o efeito é bem mais forte (tons claros do texto viram quase preto). A barra dos ajustes mostra o mesmo número. Voltar a 0 devolve a imagem de antes |  |
+| E4 | Levar **Mais nitidez** a 60 também, fechar o diálogo, digitalizar de novo (Espaço) e abrir o PDF novo | O PDF novo está com o contraste e a nitidez dos níveis escolhidos; o PDF anterior continua como estava (o app nunca altera arquivos gravados) |  |
+| E5 | Fechar a aba, parar e subir o app de novo (`make run-simulated`), abrir a página | As duas barras continuam nos níveis escolhidos, sem precisar escolher outra vez |  |
+| E6 | Escolher o formato **JPG** | As duas barras ficam desabilitadas, com o texto "O realce só vale para arquivos PDF…"; digitalizar grava um JPG idêntico ao do scanner. Ampliar mostra a imagem sem realce |  |
+| E7 | Trocar para o modo **Documento** (o formato salvo continua JPG), acrescentar uma página e abrir **Ampliar** | As barras ficam habilitadas, nos níveis salvos; a imagem mostra o realce |  |
+| E8 | **Salvar** o documento e abrir o PDF | A página do PDF está realçada, e o documento seguinte também, sem escolher de novo |  |
 
 Resumo (preencha no fim):
 

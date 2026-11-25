@@ -146,9 +146,7 @@ def test_kept_pages_follow_the_manifest_order() -> None:
 
 
 def test_name_and_markers_pass_unchanged(draft: DocumentDraft) -> None:
-    marked_draft = replace(
-        draft.renamed("Contrato"), finalization_started_at=DRAFT_CREATED_AT + timedelta(minutes=5)
-    )
+    marked_draft = replace(draft.renamed("Contrato"), finalization_started_at=DRAFT_CREATED_AT + timedelta(minutes=5))
     inventory = build_inventory({FIRST: 3}, {FIRST})
 
     kept_draft = reconcile_draft(marked_draft, inventory).draft

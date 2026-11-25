@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from digitalizadora.domain.imaging.image_adjustment import NO_ADJUSTMENT, ImageAdjustment
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.scanning.color_mode import ColorMode
 from digitalizadora.domain.scanning.scan_settings import ScanSettings
@@ -56,6 +57,8 @@ def test_save_writes_the_documented_json_shape(tmp_path):
         "capture_mode": "single",
         "auto_crop": False,
         "crop_margin": True,
+        "pdf_contrast_level": 0,
+        "pdf_sharpness_level": 0,
     }
 
 
@@ -484,3 +487,143 @@ def test_an_invalid_crop_margin_is_read_as_on(tmp_path, invalid_crop_margin):
     write_document(storage_file, {**NEW_FORMAT_DOCUMENT, "crop_margin": invalid_crop_margin})
 
     assert build_repository(storage_file).load().adjustment.crop_margin is True
+
+
+INVALID_LEVELS = [True, False, "60", None, [60], 60.5, -1, 101]
+BOTH_ENHANCEMENTS = PdfEnhancement(contrast_level=60, sharpness_level=40)
+ENHANCED_SETTINGS = dataclasses.replace(CUSTOM_SETTINGS, pdf_enhancement=BOTH_ENHANCEMENTS)
+
+
+def test_the_chosen_enhancement_is_loaded_back_equal(tmp_path):
+    repository = build_repository(tmp_path / "settings.json")
+
+    repository.save(ENHANCED_SETTINGS)
+
+    assert repository.load() == ENHANCED_SETTINGS
+
+
+def test_the_chosen_enhancement_is_still_there_when_the_application_starts_again(tmp_path):
+    storage_file = tmp_path / "settings.json"
+    build_repository(storage_file).save(ENHANCED_SETTINGS)
+
+    assert build_repository(storage_file).load().pdf_enhancement == BOTH_ENHANCEMENTS
+
+
+@pytest.mark.parametrize(
+    ("enhancement", "expected_levels"),
+    [
+        (PdfEnhancement(contrast_level=60), (60, 0)),
+        (PdfEnhancement(sharpness_level=40), (0, 40)),
+    ],
+)
+def test_save_writes_each_enhancement_level_on_its_own(tmp_path, enhancement, expected_levels):
+    storage_file = tmp_path / "settings.json"
+
+    build_repository(storage_file).save(dataclasses.replace(CUSTOM_SETTINGS, pdf_enhancement=enhancement))
+
+    document = json.loads(storage_file.read_text(encoding="utf-8"))
+    assert (document["pdf_contrast_level"], document["pdf_sharpness_level"]) == expected_levels
+
+
+def test_a_file_from_before_the_enhancement_is_loaded_without_any(tmp_path):
+    storage_file = tmp_path / "settings.json"
+    write_document(storage_file, NEW_FORMAT_DOCUMENT)
+
+    assert build_repository(storage_file).load().pdf_enhancement == NO_PDF_ENHANCEMENT
+
+
+def test_a_file_from_before_the_enhancement_is_not_reported_as_a_problem(tmp_path, caplog):
+    storage_file = tmp_path / "settings.json"
+    write_document(storage_file, NEW_FORMAT_DOCUMENT)
+
+    with caplog.at_level(logging.WARNING):
+        build_repository(storage_file).load()
+
+    assert caplog.records == []
+
+
+@pytest.mark.parametrize("invalid_choice", INVALID_LEVELS)
+def test_an_invalid_contrast_choice_is_read_as_off_keeping_the_sharpness_choice(tmp_path, invalid_choice):
+    storage_file = tmp_path / "settings.json"
+    document = {**NEW_FORMAT_DOCUMENT, "pdf_contrast_level": invalid_choice, "pdf_sharpness_level": 40}
+    write_document(storage_file, document)
+
+    assert build_repository(storage_file).load().pdf_enhancement == PdfEnhancement(sharpness_level=40)
+
+
+@pytest.mark.parametrize("invalid_choice", INVALID_LEVELS)
+def test_an_invalid_sharpness_choice_is_read_as_off_keeping_the_contrast_choice(tmp_path, invalid_choice):
+    storage_file = tmp_path / "settings.json"
+    document = {**NEW_FORMAT_DOCUMENT, "pdf_contrast_level": 60, "pdf_sharpness_level": invalid_choice}
+    write_document(storage_file, document)
+
+    assert build_repository(storage_file).load().pdf_enhancement == PdfEnhancement(contrast_level=60)
+
+
+def test_an_invalid_enhancement_choice_keeps_the_other_settings(tmp_path):
+    storage_file = tmp_path / "settings.json"
+    write_document(storage_file, {**NEW_FORMAT_DOCUMENT, "pdf_contrast_level": "yes"})
+
+    assert build_repository(storage_file).load() == SETTINGS_OF_THE_NEW_FORMAT_DOCUMENT
+
+
+def test_an_invalid_enhancement_choice_is_reported_only_once(tmp_path, caplog):
+    storage_file = tmp_path / "settings.json"
+    write_document(storage_file, {**NEW_FORMAT_DOCUMENT, "pdf_sharpness_level": "yes"})
+    repository = build_repository(storage_file)
+
+    with caplog.at_level(logging.WARNING):
+        repository.load()
+        repository.load()
+
+    assert len(caplog.records) == 1
+
+
+def test_a_sharpness_turned_on_before_the_levels_existed_becomes_a_moderate_level(tmp_path):
+    storage_file = tmp_path / "settings.json"
+    write_document(storage_file, {**NEW_FORMAT_DOCUMENT, "pdf_increase_sharpness": True})
+
+    assert build_repository(storage_file).load().pdf_enhancement == PdfEnhancement(sharpness_level=40)
+
+
+def test_a_contrast_turned_on_before_the_levels_existed_becomes_a_moderate_level(tmp_path):
+    storage_file = tmp_path / "settings.json"
+    write_document(storage_file, {**NEW_FORMAT_DOCUMENT, "pdf_increase_contrast": True})
+
+    assert build_repository(storage_file).load().pdf_enhancement == PdfEnhancement(contrast_level=50)
+
+
+def test_an_enhancement_turned_off_before_the_levels_existed_stays_off(tmp_path):
+    storage_file = tmp_path / "settings.json"
+    write_document(
+        storage_file, {**NEW_FORMAT_DOCUMENT, "pdf_increase_contrast": False, "pdf_increase_sharpness": False}
+    )
+
+    assert build_repository(storage_file).load().pdf_enhancement == NO_PDF_ENHANCEMENT
+
+
+def test_a_level_wins_over_the_choice_of_before_the_levels_existed(tmp_path):
+    storage_file = tmp_path / "settings.json"
+    write_document(storage_file, {**NEW_FORMAT_DOCUMENT, "pdf_increase_sharpness": True, "pdf_sharpness_level": 10})
+
+    assert build_repository(storage_file).load().pdf_enhancement == PdfEnhancement(sharpness_level=10)
+
+
+def test_a_choice_of_before_the_levels_existed_is_not_reported_as_a_problem(tmp_path, caplog):
+    storage_file = tmp_path / "settings.json"
+    write_document(storage_file, {**NEW_FORMAT_DOCUMENT, "pdf_increase_sharpness": True})
+
+    with caplog.at_level(logging.WARNING):
+        build_repository(storage_file).load()
+
+    assert caplog.records == []
+
+
+def test_saving_drops_the_choice_of_before_the_levels_existed(tmp_path):
+    storage_file = tmp_path / "settings.json"
+    write_document(storage_file, {**NEW_FORMAT_DOCUMENT, "pdf_increase_sharpness": True})
+    repository = build_repository(storage_file)
+
+    repository.save(repository.load())
+
+    assert "pdf_increase_sharpness" not in json.loads(storage_file.read_text(encoding="utf-8"))

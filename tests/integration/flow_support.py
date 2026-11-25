@@ -104,9 +104,7 @@ def last_result_paths(state: dict) -> list[Path]:
 
 
 def corners_of(crop: dict) -> list[tuple[float, float]]:
-    return [
-        (crop[role]["x"], crop[role]["y"]) for role in ("top_left", "top_right", "bottom_right", "bottom_left")
-    ]
+    return [(crop[role]["x"], crop[role]["y"]) for role in ("top_left", "top_right", "bottom_right", "bottom_left")]
 
 
 def crop_body(corners: list[tuple[float, float]]) -> dict:

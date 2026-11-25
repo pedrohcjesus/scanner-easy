@@ -14,6 +14,7 @@ SCRIPT_FILE_NAMES = [
     "page-frame-geometry.js",
     "frame-dialog-policy.js",
     "last-scan-policy.js",
+    "pdf-enhancement-policy.js",
     "frame-overlay.js",
     "page-frame-editor.js",
     "document-panel.js",
@@ -542,9 +543,10 @@ def test_buttons_have_a_pressed_style() -> None:
 
 def test_confirmation_uses_the_success_colours_of_the_theme() -> None:
     stylesheet = " ".join(read_static_file("application.css").split())
-    assert "background: var(--color-success-background); color: var(--color-success-text);" in stylesheet.split(
-        ".field-confirmation {"
-    )[1].split("}")[0]
+    assert (
+        "background: var(--color-success-background); color: var(--color-success-text);"
+        in stylesheet.split(".field-confirmation {")[1].split("}")[0]
+    )
 
 
 def test_page_has_no_finalize_wording_left_for_the_user() -> None:

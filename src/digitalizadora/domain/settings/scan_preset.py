@@ -24,9 +24,7 @@ class ScanPreset(str, Enum):
 SETTINGS_BY_PRESET: Mapping[ScanPreset, ScanSettings] = MappingProxyType(
     {
         ScanPreset.DOCUMENT: ScanSettings(DOCUMENT_DOTS_PER_INCH, ColorMode.COLOR),
-        ScanPreset.DOCUMENT_ECONOMY: ScanSettings(
-            DOCUMENT_ECONOMY_DOTS_PER_INCH, ColorMode.GRAYSCALE
-        ),
+        ScanPreset.DOCUMENT_ECONOMY: ScanSettings(DOCUMENT_ECONOMY_DOTS_PER_INCH, ColorMode.GRAYSCALE),
         ScanPreset.PHOTO: ScanSettings(PHOTO_DOTS_PER_INCH, ColorMode.COLOR),
     }
 )

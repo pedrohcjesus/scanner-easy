@@ -235,9 +235,7 @@ def test_turning_the_page_turns_the_frames_with_it_and_four_turns_bring_them_bac
 def test_a_turned_page_saves_the_photos_turned_with_it(configuration):
     with build_client(configuration, TWO_PHOTOS) as client:
         page = scan_two_photos_with_the_crop(client, configuration)
-        client.post(
-            f"/api/document/pages/{page['page_identifier']}/rotation", headers=STATE_CHANGING_HEADERS
-        )
+        client.post(f"/api/document/pages/{page['page_identifier']}/rotation", headers=STATE_CHANGING_HEADERS)
         finalization = finalize(client)
 
     sizes = read_pdf_page_sizes(finalization)
@@ -252,9 +250,7 @@ def test_the_detection_of_a_page_answers_the_flags_and_both_frames(configuration
         add_document_page(client, 1)
         page_identifier = read_pages(client)[0]["page_identifier"]
 
-        response = client.post(
-            f"/api/document/pages/{page_identifier}/crops/detect", headers=STATE_CHANGING_HEADERS
-        )
+        response = client.post(f"/api/document/pages/{page_identifier}/crops/detect", headers=STATE_CHANGING_HEADERS)
 
     body = response.json()
     assert (body["crops_detected"], body["ignored_region_count"], len(body["document"]["pages"][0]["crops"])) == (

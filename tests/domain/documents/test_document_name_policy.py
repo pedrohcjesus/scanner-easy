@@ -70,7 +70,7 @@ def test_name_without_visible_characters_is_refused(raw_name: str) -> None:
         ("a\u2028b", "a b"),
         ("a\u00adb", "ab"),
         ("a\x07b", "ab"),
-        ("x*y<z>|w\\v\"u", "x-y-z--w-v-u"),
+        ('x*y<z>|w\\v"u', "x-y-z--w-v-u"),
         ("Relatório.pdf.", "Relatório.pdf"),
         ("Relatório .pdf", "Relatório"),
         ("Relatório.pdf.pdf", "Relatório.pdf"),

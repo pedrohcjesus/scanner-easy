@@ -36,9 +36,7 @@ RESOLUTION_PATH = (
     "DiscreteResolution",
     "XResolution",
 )
-ESCL_COLOR_MODE_BY_COLOR_MODE = MappingProxyType(
-    {ColorMode.COLOR: "RGB24", ColorMode.GRAYSCALE: "Grayscale8"}
-)
+ESCL_COLOR_MODE_BY_COLOR_MODE = MappingProxyType({ColorMode.COLOR: "RGB24", ColorMode.GRAYSCALE: "Grayscale8"})
 SCANNER_STATE_BY_ESCL_NAME = MappingProxyType(
     {
         "Idle": ScannerState.IDLE,
@@ -64,10 +62,7 @@ def parse_scanner_capabilities(document: bytes) -> ScannerCapabilities:
     if not platen_capabilities:
         raise ScanFailedError("Scanner capabilities do not describe a platen")
     platen = platen_capabilities[0]
-    resolutions = {
-        _parse_integer(element.text, "XResolution")
-        for element in _elements_at(platen, RESOLUTION_PATH)
-    }
+    resolutions = {_parse_integer(element.text, "XResolution") for element in _elements_at(platen, RESOLUTION_PATH)}
     return ScannerCapabilities(
         make_and_model=_child_text(root, "MakeAndModel"),
         platen_maximum_width=_read_positive_integer(platen, "MaxWidth"),

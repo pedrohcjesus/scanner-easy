@@ -1,4 +1,5 @@
 import io
+from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
 from typing import BinaryIO
@@ -10,12 +11,18 @@ from digitalizadora.domain.documents.document_draft_reconciliation import page_f
 from digitalizadora.domain.errors import ScanFailedError
 from digitalizadora.domain.imaging.page_framing import PageFraming
 from digitalizadora.domain.imaging.page_rotation import PageRotation
+from digitalizadora.domain.imaging.pdf_enhancement import PdfEnhancement
 from digitalizadora.repositories.documents.file_system_document_draft_repository import CURRENT_DRAFT_FOLDER_NAME
 from digitalizadora.services.documents.document_pdf_assembler import DocumentAssemblyInput, DocumentPdfAssembler
 from digitalizadora.services.imaging.page_framing_renderer import FrameRenderRequest, PageFramingRenderer
 from digitalizadora.services.output.pdf_assembly_service import PdfAssemblyService, PdfDocumentMetadata
 from tests.fakes.document_drafts import DRAFT_CREATED_AT, seed_draft_folder
 from tests.fakes.page_crops import rectangle
+from tests.fakes.pdf_enhancements import (
+    CONTRAST_ONLY,
+    CountingEnhancementProvider,
+    without_enhancement,
+)
 from tests.fakes.sample_images import build_sample_jpeg
 
 FINALIZED_AT = DRAFT_CREATED_AT + timedelta(minutes=5)
@@ -45,9 +52,13 @@ def seed_input(tmp_path: Path, page_contents: list[bytes], framings: list[PageFr
     return DocumentAssemblyInput(draft, page_files, FINALIZED_AT)
 
 
-def write_pdf(assembly_input: DocumentAssemblyInput, renderer: PageFramingRenderer | None = None) -> bytes:
+def write_pdf(
+    assembly_input: DocumentAssemblyInput,
+    renderer: PageFramingRenderer | None = None,
+    enhancement_provider: Callable[[], PdfEnhancement] = without_enhancement,
+) -> bytes:
     output_stream = io.BytesIO()
-    assembler = DocumentPdfAssembler(renderer or PageFramingRenderer(), PdfAssemblyService())
+    assembler = DocumentPdfAssembler(renderer or PageFramingRenderer(), PdfAssemblyService(), enhancement_provider)
     assembler.write_pdf(assembly_input, METADATA, output_stream)
     return output_stream.getvalue()
 
@@ -158,3 +169,39 @@ def test_a_draft_without_pages_raises_scan_failed(tmp_path):
 
     with pytest.raises(ScanFailedError):
         write_pdf(empty_input)
+
+
+def test_every_page_is_rendered_with_the_chosen_enhancement(tmp_path):
+    renderer = RecordingPageRenderer()
+    framings = [PageFraming(), PageFraming(rotation=PageRotation.HALF_TURN)]
+    assembly_input = seed_input(tmp_path, [WIDE_PAGE, SQUARE_PAGE], framings)
+
+    write_pdf(assembly_input, renderer, lambda: CONTRAST_ONLY)
+
+    assert [request.enhancement for request in renderer.requests] == [CONTRAST_ONLY, CONTRAST_ONLY]
+
+
+def test_both_pages_of_a_page_with_two_crops_get_the_chosen_enhancement(tmp_path):
+    renderer = RecordingPageRenderer()
+
+    write_pdf(seed_input(tmp_path, [WIDE_PAGE], [TWO_SIDE_BY_SIDE_CROPS]), renderer, lambda: CONTRAST_ONLY)
+
+    assert [request.enhancement for request in renderer.requests] == [CONTRAST_ONLY, CONTRAST_ONLY]
+
+
+def test_the_enhancement_is_chosen_once_for_the_whole_document(tmp_path):
+    provider = CountingEnhancementProvider(CONTRAST_ONLY)
+    assembly_input = seed_input(tmp_path, [WIDE_PAGE, SQUARE_PAGE], [PageFraming(), PageFraming()])
+
+    write_pdf(assembly_input, enhancement_provider=provider)
+
+    assert provider.call_count == 1
+
+
+def test_an_enhanced_page_without_framing_is_no_longer_embedded_as_the_scanner_sent_it(tmp_path):
+    pdf_content = write_pdf(
+        seed_input(tmp_path, [WIDE_PAGE], [PageFraming()]), enhancement_provider=lambda: CONTRAST_ONLY
+    )
+
+    with pikepdf.open(io.BytesIO(pdf_content)) as pdf:
+        assert next(iter(pdf.pages[0].get_images().values())).read_raw_bytes() != WIDE_PAGE

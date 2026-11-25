@@ -34,8 +34,7 @@ SUPPORTED_DOCUMENT_FORMATS = ("image/jpeg", "application/pdf")
 IDLE_STATE_NAME = "Idle"
 XML_MEDIA_TYPE = "text/xml"
 NAMESPACE_DECLARATIONS = (
-    'xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm" '
-    'xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03"'
+    'xmlns:pwg="http://www.pwg.org/schemas/2010/12/sm" xmlns:scan="http://schemas.hp.com/imaging/escl/2011/05/03"'
 )
 PROCESSING_STATE_NAME = "Processing"
 JPEG_MEDIA_TYPE = "image/jpeg"
@@ -70,8 +69,7 @@ class FakeScannerBehavior:
 def build_capabilities_document(color_modes: Sequence[str]) -> bytes:
     color_mode_elements = "".join(f"<scan:ColorMode>{mode}</scan:ColorMode>" for mode in color_modes)
     format_elements = "".join(
-        f"<pwg:DocumentFormat>{document_format}</pwg:DocumentFormat>"
-        for document_format in SUPPORTED_DOCUMENT_FORMATS
+        f"<pwg:DocumentFormat>{document_format}</pwg:DocumentFormat>" for document_format in SUPPORTED_DOCUMENT_FORMATS
     )
     resolution_elements = "".join(
         "<scan:DiscreteResolution>"

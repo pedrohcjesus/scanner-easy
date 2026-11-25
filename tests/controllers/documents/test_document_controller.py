@@ -36,6 +36,7 @@ from digitalizadora.domain.errors import (
 )
 from digitalizadora.domain.imaging.image_adjustment import ImageAdjustment
 from digitalizadora.domain.imaging.page_rotation import PageRotation
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.settings.application_settings import ApplicationSettings
 from digitalizadora.domain.settings.scan_preset import ScanPreset
@@ -122,9 +123,7 @@ def document_service() -> StubDocumentDraftService:
 
 @pytest.fixture
 def client(document_service: StubDocumentDraftService) -> TestClient:
-    settings_service = ApplicationSettingsService(
-        InMemoryApplicationSettingsRepository(SETTINGS), StubFolderPreparer()
-    )
+    settings_service = ApplicationSettingsService(InMemoryApplicationSettingsRepository(SETTINGS), StubFolderPreparer())
     controller = DocumentController(document_service, settings_service, CATALOG)
     return build_test_client(controller.build_router())
 
@@ -175,9 +174,7 @@ def test_post_pages_answers_409_when_a_page_cannot_start(
     assert (response.status_code, response.json()) == build_error_answer(refusal, HTTPStatus.CONFLICT)
 
 
-def test_refused_post_pages_does_not_add_a_page(
-    client: TestClient, document_service: StubDocumentDraftService
-) -> None:
+def test_refused_post_pages_does_not_add_a_page(client: TestClient, document_service: StubDocumentDraftService) -> None:
     document_service.add_page_refusal = DocumentBusyError("finalizing")
 
     client.post("/api/document/pages")
@@ -282,9 +279,7 @@ def test_delete_page_answers_the_body_after_the_edit(
     assert (response.status_code, response.json()) == (HTTPStatus.OK, build_document_body(build_stub_snapshot(1)))
 
 
-def test_delete_of_an_unknown_page_answers_404(
-    client: TestClient, document_service: StubDocumentDraftService
-) -> None:
+def test_delete_of_an_unknown_page_answers_404(client: TestClient, document_service: StubDocumentDraftService) -> None:
     refusal = PageNotFoundError("not in the draft")
     document_service.failure = refusal
 
@@ -320,9 +315,7 @@ def test_reorder_answers_the_body_after_the_edit(
     assert (response.status_code, response.json()) == (HTTPStatus.OK, build_document_body(build_stub_snapshot(3)))
 
 
-def test_reorder_with_a_stale_order_answers_422(
-    client: TestClient, document_service: StubDocumentDraftService
-) -> None:
+def test_reorder_with_a_stale_order_answers_422(client: TestClient, document_service: StubDocumentDraftService) -> None:
     refusal = InvalidPageOrderError("not a permutation")
     document_service.failure = refusal
 
@@ -337,9 +330,7 @@ def test_rename_passes_the_typed_name(client: TestClient, document_service: Stub
     assert document_service.received_arguments["rename"] == "  Recibo: março  "
 
 
-def test_rename_answers_the_body_after_the_edit(
-    client: TestClient, document_service: StubDocumentDraftService
-) -> None:
+def test_rename_answers_the_body_after_the_edit(client: TestClient, document_service: StubDocumentDraftService) -> None:
     document_service.snapshot_after_edit = build_stub_snapshot(3)
 
     response = client.put("/api/document/name", json={"name": "Contrato"})
@@ -857,6 +848,37 @@ def test_preview_passes_the_rotation_of_the_query(
     client.get(f"{PREVIEW_PATH}?rotation_degrees={rotation.value}")
 
     assert document_service.received_arguments["read_preview"] == (SECOND_PAGE_IDENTIFIER, rotation)
+
+
+def test_preview_passes_the_enhancement_of_the_query(
+    client: TestClient, document_service: StubDocumentDraftService
+) -> None:
+    document_service.previews[SECOND_PAGE_IDENTIFIER] = build_sample_jpeg()
+
+    client.get(f"{PREVIEW_PATH}?pdf_contrast_level=60&pdf_sharpness_level=0")
+
+    assert document_service.received_arguments["read_preview_enhancement"] == PdfEnhancement(contrast_level=60)
+
+
+def test_preview_without_an_enhancement_in_the_query_asks_for_none(
+    client: TestClient, document_service: StubDocumentDraftService
+) -> None:
+    document_service.previews[SECOND_PAGE_IDENTIFIER] = build_sample_jpeg()
+
+    client.get(PREVIEW_PATH)
+
+    assert document_service.received_arguments["read_preview_enhancement"] == NO_PDF_ENHANCEMENT
+
+
+@pytest.mark.parametrize("query", ["pdf_contrast_level=maybe", "pdf_sharpness_level=2x"])
+def test_preview_refuses_an_enhancement_that_is_not_true_or_false(
+    client: TestClient, document_service: StubDocumentDraftService, query: str
+) -> None:
+    document_service.previews[SECOND_PAGE_IDENTIFIER] = build_sample_jpeg()
+
+    response = client.get(f"{PREVIEW_PATH}?{query}")
+
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
 
 
 @pytest.mark.parametrize("expected_failure", CROP_FAILURES, ids=describe_expected_failure)

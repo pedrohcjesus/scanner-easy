@@ -1,12 +1,15 @@
 from http import HTTPStatus
 from types import MappingProxyType
+from typing import Annotated
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Depends, Response
 
 from digitalizadora.controllers.documents.document_controller import parse_page_rotation
 from digitalizadora.controllers.quick_scan.last_scan_controller import respond_to_last_scan_error
 from digitalizadora.controllers.shared.error_message_catalog import ErrorMessageCatalog
+from digitalizadora.controllers.shared.preview_enhancement_query import read_preview_enhancement
 from digitalizadora.domain.errors import DigitalizadoraError
+from digitalizadora.domain.imaging.pdf_enhancement import PdfEnhancement
 from digitalizadora.services.quick_scan.last_scan_view_service import LastScanViewService
 
 JPEG_MEDIA_TYPE = "image/jpeg"
@@ -16,9 +19,7 @@ IMMUTABLE_HEADERS = MappingProxyType({"Cache-Control": "private, max-age=3153600
 
 
 class PreviewController:
-    def __init__(
-        self, last_scan_view_service: LastScanViewService, error_message_catalog: ErrorMessageCatalog
-    ) -> None:
+    def __init__(self, last_scan_view_service: LastScanViewService, error_message_catalog: ErrorMessageCatalog) -> None:
         self._last_scan_view_service = last_scan_view_service
         self._error_message_catalog = error_message_catalog
 
@@ -34,12 +35,16 @@ class PreviewController:
             return Response(status_code=HTTPStatus.NOT_FOUND, headers=NO_STORE_HEADERS)
         return Response(content=thumbnail_jpeg, media_type=JPEG_MEDIA_TYPE, headers=NO_STORE_HEADERS)
 
-    def read_last_preview(self, scan_identifier: str, rotation_degrees: int = 0) -> Response:
+    def read_last_preview(
+        self,
+        scan_identifier: str,
+        enhancement: Annotated[PdfEnhancement, Depends(read_preview_enhancement)],
+        rotation_degrees: int = 0,
+    ) -> Response:
         try:
             preview_jpeg = self._last_scan_view_service.read_preview(
-                scan_identifier, parse_page_rotation(rotation_degrees)
+                scan_identifier, parse_page_rotation(rotation_degrees), enhancement
             )
         except DigitalizadoraError as error:
             return respond_to_last_scan_error(error, self._error_message_catalog)
         return Response(content=preview_jpeg, media_type=JPEG_MEDIA_TYPE, headers=dict(IMMUTABLE_HEADERS))
-

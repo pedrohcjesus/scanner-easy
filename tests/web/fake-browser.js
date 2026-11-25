@@ -19,6 +19,7 @@ const PAGE_SCRIPT_FILE_NAMES = [
   "page-frame-geometry.js",
   "frame-dialog-policy.js",
   "last-scan-policy.js",
+  "pdf-enhancement-policy.js",
   "frame-overlay.js",
   "page-frame-editor.js",
   "document-panel.js",

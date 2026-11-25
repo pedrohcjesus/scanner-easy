@@ -5,6 +5,7 @@ from pathlib import Path
 
 from digitalizadora.domain.errors import InvalidSettingsError
 from digitalizadora.domain.imaging.image_adjustment import ImageAdjustment
+from digitalizadora.domain.imaging.pdf_enhancement import PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.ports import ApplicationSettingsRepository
 from digitalizadora.domain.scanning.color_mode import ColorMode
@@ -27,11 +28,11 @@ class SettingsUpdate:
     color_mode: str | None = None
     auto_crop: bool | None = None
     crop_margin: bool | None = None
+    pdf_contrast_level: int | None = None
+    pdf_sharpness_level: int | None = None
 
 
-def parse_enum_member[EnumMember: Enum](
-    enum_type: type[EnumMember], raw_value: str, field_label: str
-) -> EnumMember:
+def parse_enum_member[EnumMember: Enum](enum_type: type[EnumMember], raw_value: str, field_label: str) -> EnumMember:
     try:
         return enum_type(raw_value)
     except ValueError as error:
@@ -69,6 +70,7 @@ class ApplicationSettingsService:
         scan_settings = self._resolve_scan_settings(update, saved)
         capture_mode = self._resolve_capture_mode(update, saved)
         adjustment = self._resolve_adjustment(update, saved)
+        pdf_enhancement = self._resolve_pdf_enhancement(update, saved)
         output_folder = parse_output_folder(update.output_folder)
         self._folder_preparer(output_folder)
         settings = ApplicationSettings(
@@ -77,6 +79,7 @@ class ApplicationSettingsService:
             scan_settings=scan_settings,
             capture_mode=capture_mode,
             adjustment=adjustment,
+            pdf_enhancement=pdf_enhancement,
         )
         self._settings_repository.save(settings)
         return settings
@@ -103,6 +106,24 @@ class ApplicationSettingsService:
             crop_margin=saved.adjustment.crop_margin if update.crop_margin is None else update.crop_margin,
         )
 
+    @staticmethod
+    def _resolve_pdf_enhancement(update: SettingsUpdate, saved: ApplicationSettings) -> PdfEnhancement:
+        try:
+            return PdfEnhancement(
+                contrast_level=_keep_saved_when_missing(
+                    update.pdf_contrast_level, saved.pdf_enhancement.contrast_level
+                ),
+                sharpness_level=_keep_saved_when_missing(
+                    update.pdf_sharpness_level, saved.pdf_enhancement.sharpness_level
+                ),
+            )
+        except ValueError as error:
+            raise InvalidSettingsError(str(error)) from error
+
+
+def _keep_saved_when_missing(requested_level: int | None, saved_level: int) -> int:
+    return saved_level if requested_level is None else requested_level
+
 
 def _resolve_dots_per_inch(requested_dots_per_inch: int | None, saved_settings: ScanSettings) -> int:
     if requested_dots_per_inch is None:
@@ -116,4 +137,3 @@ def _resolve_color_mode(requested_color_mode: str | None, saved_settings: ScanSe
     if requested_color_mode is None:
         return saved_settings.color_mode
     return parse_enum_member(ColorMode, requested_color_mode, "colour mode")
-

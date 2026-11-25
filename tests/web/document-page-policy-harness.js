@@ -15,6 +15,7 @@ const SCRIPT_FILE_NAMES = [
   "page-frame-geometry.js",
   "frame-dialog-policy.js",
   "last-scan-policy.js",
+  "pdf-enhancement-policy.js",
 ];
 const STANDARD_INPUT_DESCRIPTOR = 0;
 

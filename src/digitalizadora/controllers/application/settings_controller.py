@@ -1,16 +1,20 @@
 from http import HTTPStatus
+from typing import Annotated
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, StrictBool, StrictInt
+from pydantic import BaseModel, Field, StrictBool, StrictInt
 
 from digitalizadora.controllers.application.settings_body import SettingsBody, build_settings_body
 from digitalizadora.controllers.shared.error_message_catalog import ErrorMessageCatalog, build_error_body
 from digitalizadora.domain.errors import DigitalizadoraError
+from digitalizadora.domain.imaging.pdf_enhancement import MAXIMUM_LEVEL, MINIMUM_LEVEL
 from digitalizadora.services.application.application_settings_service import (
     ApplicationSettingsService,
     SettingsUpdate,
 )
+
+EnhancementLevel = Annotated[int, Field(strict=True, ge=MINIMUM_LEVEL, le=MAXIMUM_LEVEL)]
 
 
 class SettingsRequestBody(BaseModel):
@@ -22,6 +26,8 @@ class SettingsRequestBody(BaseModel):
     color_mode: str | None = None
     auto_crop: StrictBool | None = None
     crop_margin: StrictBool | None = None
+    pdf_contrast_level: EnhancementLevel | None = None
+    pdf_sharpness_level: EnhancementLevel | None = None
 
 
 class SettingsController:
@@ -51,6 +57,8 @@ class SettingsController:
             color_mode=body.color_mode,
             auto_crop=body.auto_crop,
             crop_margin=body.crop_margin,
+            pdf_contrast_level=body.pdf_contrast_level,
+            pdf_sharpness_level=body.pdf_sharpness_level,
         )
         try:
             saved_settings = self._settings_service.update(update)

@@ -309,7 +309,7 @@ def test_the_margin_is_a_hundredth_of_the_longest_side_in_every_direction(servic
 
     crop = service.detect_crops(build_photo_scene_jpeg(GLASS_SIZE, [upright])).crops[0]
 
-    margin_in_pixels = (340 - crop.bounding_edges.left * GLASS_SIZE[0])
+    margin_in_pixels = 340 - crop.bounding_edges.left * GLASS_SIZE[0]
     assert margin_in_pixels == pytest.approx(MARGIN_RATIO * max(GLASS_SIZE), abs=6)
 
 

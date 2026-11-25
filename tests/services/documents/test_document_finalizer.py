@@ -32,6 +32,7 @@ from digitalizadora.services.output.pdf_assembly_service import PageImageSource,
 from tests.fakes.document_drafts import DRAFT_CREATED_AT, seed_draft_folder
 from tests.fakes.fixed_clock import FixedClock
 from tests.fakes.in_memory_settings_repository import InMemoryApplicationSettingsRepository
+from tests.fakes.pdf_enhancements import without_enhancement
 from tests.fakes.recording_free_space_reader import RecordingFreeSpaceReader
 from tests.fakes.sample_images import build_sample_jpeg
 from tests.fakes.scripted_file_writer import ScriptedFileWriter
@@ -71,9 +72,7 @@ def seeded_input(tmp_path: Path) -> DocumentAssemblyInput:
     draft = seed_draft_folder(drafts_folder, [WIDE_PAGE_JPEG, NARROW_PAGE_JPEG])
     draft_folder = drafts_folder / CURRENT_DRAFT_FOLDER_NAME
     page_files = [draft_folder / page_file_name(page_identifier) for page_identifier in draft.page_identifiers]
-    return DocumentAssemblyInput(
-        draft=draft, page_files=page_files, finalized_at=FINALIZED_AT
-    )
+    return DocumentAssemblyInput(draft=draft, page_files=page_files, finalized_at=FINALIZED_AT)
 
 
 @pytest.fixture
@@ -88,7 +87,7 @@ def build_finalizer(
         ApplicationSettings(output_folder, OutputFormat.PDF, ScanPreset.DOCUMENT.settings)
     )
     return DocumentFinalizer(
-        DocumentPdfAssembler(PageFramingRenderer(), PdfAssemblyService()),
+        DocumentPdfAssembler(PageFramingRenderer(), PdfAssemblyService(), without_enhancement),
         FileSystemScanOutputRepository(settings_repository, NAMING_POLICY, file_writer),
         StorageGuardService(free_space_reader),
     )
@@ -177,9 +176,7 @@ def test_write_document_saves_the_pdf_under_the_document_name(finalizer, seeded_
     assert result.output_path == output_folder / DOCUMENT_FILE_NAME
 
 
-def test_write_document_without_a_name_uses_the_timestamp_name(
-    finalizer, seeded_input, output_folder
-):
+def test_write_document_without_a_name_uses_the_timestamp_name(finalizer, seeded_input, output_folder):
     result = finalizer.write_document(seeded_input)
 
     assert result.output_path == output_folder / "2026_10_17__10_00_00_000000000.pdf"
@@ -246,7 +243,7 @@ def test_memory_error_while_assembling_raises_document_too_large(seeded_input, o
         ApplicationSettings(output_folder, OutputFormat.PDF, ScanPreset.DOCUMENT.settings)
     )
     finalizer = DocumentFinalizer(
-        DocumentPdfAssembler(PageFramingRenderer(), ExhaustedMemoryPdfAssemblyService()),
+        DocumentPdfAssembler(PageFramingRenderer(), ExhaustedMemoryPdfAssemblyService(), without_enhancement),
         FileSystemScanOutputRepository(settings_repository, NAMING_POLICY, AtomicFileWriter()),
         StorageGuardService(free_space_reader),
     )

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from digitalizadora.domain.imaging.image_adjustment import ImageAdjustment
+from digitalizadora.domain.imaging.pdf_enhancement import MAXIMUM_LEVEL, MINIMUM_LEVEL, PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.scanning.color_mode import ColorMode
 from digitalizadora.domain.scanning.scan_settings import ScanSettings
@@ -20,6 +21,13 @@ COLOR_MODE_KEY = "color_mode"
 SCAN_PRESET_KEY = "scan_preset"
 AUTO_CROP_KEY = "auto_crop"
 CROP_MARGIN_KEY = "crop_margin"
+PDF_CONTRAST_LEVEL_KEY = "pdf_contrast_level"
+PDF_SHARPNESS_LEVEL_KEY = "pdf_sharpness_level"
+# Before the levels existed the two enhancements were on/off choices under these keys; "on" then was about this strong.
+LEGACY_PDF_CONTRAST_KEY = "pdf_increase_contrast"
+LEGACY_PDF_SHARPNESS_KEY = "pdf_increase_sharpness"
+LEGACY_CONTRAST_LEVEL = 50
+LEGACY_SHARPNESS_LEVEL = 40
 SCAN_QUALITY_KEY = "scan_quality"
 KNOWN_CAPTURE_MODE_VALUES = frozenset(capture_mode.value for capture_mode in CaptureMode)
 KNOWN_COLOR_MODE_VALUES = frozenset(color_mode.value for color_mode in ColorMode)
@@ -75,6 +83,21 @@ def _read_crop_margin(document: dict[str, object]) -> tuple[bool, RejectedValue 
     return True, RejectedValue(CROP_MARGIN_KEY, repr(raw_crop_margin), "the safety margin on the crop")
 
 
+def _read_enhancement_level(
+    document: dict[str, object], key: str, legacy_choice: tuple[str, int]
+) -> tuple[int, RejectedValue | None]:
+    """A file from before the enhancement has no key and means it is off; so does a value that is not a level.
+
+    A file from before the levels has the on/off choice of the legacy key: on becomes the level it was worth then."""
+    if key not in document:
+        legacy_key, legacy_level = legacy_choice
+        return (legacy_level if document.get(legacy_key) is True else MINIMUM_LEVEL), None
+    raw_level = document[key]
+    if _is_plain_integer(raw_level) and MINIMUM_LEVEL <= raw_level <= MAXIMUM_LEVEL:
+        return raw_level, None
+    return MINIMUM_LEVEL, RejectedValue(key, repr(raw_level), "the enhancement off")
+
+
 def _read_quality_pair(document: dict[str, object]) -> ScanSettings | None:
     raw_dots_per_inch = document.get(DOTS_PER_INCH_KEY)
     raw_color_mode = document.get(COLOR_MODE_KEY)
@@ -121,6 +144,12 @@ def read_application_settings(document: object) -> SettingsReading:
     capture_mode, rejected_capture_mode = _read_capture_mode(document)
     auto_crop, rejected_auto_crop = _read_auto_crop(document)
     crop_margin, rejected_crop_margin = _read_crop_margin(document)
+    contrast_level, rejected_contrast = _read_enhancement_level(
+        document, PDF_CONTRAST_LEVEL_KEY, (LEGACY_PDF_CONTRAST_KEY, LEGACY_CONTRAST_LEVEL)
+    )
+    sharpness_level, rejected_sharpness = _read_enhancement_level(
+        document, PDF_SHARPNESS_LEVEL_KEY, (LEGACY_PDF_SHARPNESS_KEY, LEGACY_SHARPNESS_LEVEL)
+    )
     rejected_values = tuple(
         rejected
         for rejected in (
@@ -128,6 +157,8 @@ def read_application_settings(document: object) -> SettingsReading:
             rejected_capture_mode,
             rejected_auto_crop,
             rejected_crop_margin,
+            rejected_contrast,
+            rejected_sharpness,
         )
         if rejected is not None
     )
@@ -137,6 +168,7 @@ def read_application_settings(document: object) -> SettingsReading:
         scan_settings=scan_settings,
         capture_mode=capture_mode,
         adjustment=ImageAdjustment(auto_crop=auto_crop, crop_margin=crop_margin),
+        pdf_enhancement=PdfEnhancement(contrast_level=contrast_level, sharpness_level=sharpness_level),
     )
     return SettingsReading(settings, rejected_values)
 
@@ -176,6 +208,8 @@ class JsonApplicationSettingsRepository:
             CAPTURE_MODE_KEY: settings.capture_mode.value,
             AUTO_CROP_KEY: settings.adjustment.auto_crop,
             CROP_MARGIN_KEY: settings.adjustment.crop_margin,
+            PDF_CONTRAST_LEVEL_KEY: settings.pdf_enhancement.contrast_level,
+            PDF_SHARPNESS_LEVEL_KEY: settings.pdf_enhancement.sharpness_level,
         }
         self._storage_file.parent.mkdir(parents=True, exist_ok=True)
         encoded_document = json.dumps(document, ensure_ascii=False, indent=2).encode("utf-8")

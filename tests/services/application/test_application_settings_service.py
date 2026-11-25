@@ -5,6 +5,7 @@ import pytest
 
 from digitalizadora.domain.errors import InvalidSettingsError, OutputFolderUnavailableError
 from digitalizadora.domain.imaging.image_adjustment import ImageAdjustment
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.scanning.color_mode import ColorMode
 from digitalizadora.domain.scanning.scan_settings import ScanSettings
@@ -120,9 +121,7 @@ def home_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_update_expands_the_home_folder_marker(
-    settings_service: ApplicationSettingsService, home_folder: Path
-) -> None:
+def test_update_expands_the_home_folder_marker(settings_service: ApplicationSettingsService, home_folder: Path) -> None:
     saved = settings_service.update(build_update(output_folder="~/Pictures/Digitalizadora"))
 
     assert saved.output_folder == home_folder / "Pictures" / "Digitalizadora"
@@ -345,9 +344,7 @@ def test_every_supported_resolution_is_accepted(
 
 
 @pytest.mark.parametrize("dots_per_inch", [0, 72, 301, 2400, -300])
-def test_an_unsupported_resolution_is_refused(
-    settings_service: ApplicationSettingsService, dots_per_inch: int
-) -> None:
+def test_an_unsupported_resolution_is_refused(settings_service: ApplicationSettingsService, dots_per_inch: int) -> None:
     with pytest.raises(InvalidSettingsError):
         settings_service.update(build_quality_update(dots_per_inch=dots_per_inch))
 
@@ -372,9 +369,7 @@ def build_adjustment_update(auto_crop: bool | None = None) -> SettingsUpdate:
 
 @pytest.fixture
 def adjusted_service(folder_preparer: RecordingFolderPreparer) -> ApplicationSettingsService:
-    adjusted_settings = dataclasses.replace(
-        INITIAL_SETTINGS, adjustment=ImageAdjustment(auto_crop=True)
-    )
+    adjusted_settings = dataclasses.replace(INITIAL_SETTINGS, adjustment=ImageAdjustment(auto_crop=True))
     return ApplicationSettingsService(InMemoryApplicationSettingsRepository(adjusted_settings), folder_preparer)
 
 
@@ -418,3 +413,72 @@ def test_a_crop_margin_choice_is_saved(adjusted_service: ApplicationSettingsServ
 
 def test_the_crop_margin_is_on_by_default() -> None:
     assert ImageAdjustment().crop_margin is True
+
+
+def build_enhancement_update(contrast_level: int | None = None, sharpness_level: int | None = None) -> SettingsUpdate:
+    return SettingsUpdate(
+        output_folder="/Volumes/External/scans",
+        output_format="pdf",
+        pdf_contrast_level=contrast_level,
+        pdf_sharpness_level=sharpness_level,
+    )
+
+
+def test_no_enhancement_is_chosen_by_default(settings_service: ApplicationSettingsService) -> None:
+    assert settings_service.current().pdf_enhancement == NO_PDF_ENHANCEMENT
+
+
+def test_a_contrast_choice_is_saved(settings_service: ApplicationSettingsService) -> None:
+    saved = settings_service.update(build_enhancement_update(contrast_level=60))
+
+    assert saved.pdf_enhancement == PdfEnhancement(contrast_level=60)
+
+
+def test_a_sharpness_choice_is_saved(settings_service: ApplicationSettingsService) -> None:
+    saved = settings_service.update(build_enhancement_update(sharpness_level=40))
+
+    assert saved.pdf_enhancement == PdfEnhancement(sharpness_level=40)
+
+
+def test_the_enhancement_choice_is_kept_for_the_next_documents(
+    settings_service: ApplicationSettingsService,
+) -> None:
+    settings_service.update(build_enhancement_update(contrast_level=60, sharpness_level=40))
+
+    assert settings_service.current().pdf_enhancement == PdfEnhancement(60, 40)
+
+
+def test_an_update_that_says_nothing_about_the_enhancement_keeps_the_saved_choice(
+    settings_service: ApplicationSettingsService,
+) -> None:
+    settings_service.update(build_enhancement_update(contrast_level=60, sharpness_level=40))
+
+    saved = settings_service.update(build_enhancement_update())
+
+    assert saved.pdf_enhancement == PdfEnhancement(60, 40)
+
+
+def test_changing_one_enhancement_keeps_the_other(settings_service: ApplicationSettingsService) -> None:
+    settings_service.update(build_enhancement_update(contrast_level=60))
+
+    saved = settings_service.update(build_enhancement_update(sharpness_level=40))
+
+    assert saved.pdf_enhancement == PdfEnhancement(60, 40)
+
+
+def test_an_enhancement_can_be_turned_off_again(settings_service: ApplicationSettingsService) -> None:
+    settings_service.update(build_enhancement_update(contrast_level=60, sharpness_level=40))
+
+    saved = settings_service.update(build_enhancement_update(contrast_level=0))
+
+    assert saved.pdf_enhancement == PdfEnhancement(contrast_level=0, sharpness_level=40)
+
+
+@pytest.mark.parametrize("level", [-1, 101])
+def test_an_enhancement_level_out_of_range_is_refused_and_nothing_is_saved(
+    settings_service: ApplicationSettingsService, level: int
+) -> None:
+    with pytest.raises(InvalidSettingsError):
+        settings_service.update(build_enhancement_update(contrast_level=level))
+
+    assert settings_service.current().pdf_enhancement == NO_PDF_ENHANCEMENT

@@ -19,9 +19,7 @@ class DocumentPageCropDetector:
     When nothing is found the frames stay as they were and the draft is not touched.
     """
 
-    def __init__(
-        self, draft_store: DocumentDraftStore, crop_detection_service: PageCropDetectionService
-    ) -> None:
+    def __init__(self, draft_store: DocumentDraftStore, crop_detection_service: PageCropDetectionService) -> None:
         self._draft_store = draft_store
         self._crop_detection_service = crop_detection_service
 

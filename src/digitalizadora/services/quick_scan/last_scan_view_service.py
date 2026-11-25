@@ -6,12 +6,10 @@ from digitalizadora.domain.errors import (
     ScanFailedError,
 )
 from digitalizadora.domain.imaging.page_rotation import PageRotation
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.domain.ports import QuickScanSlotRepository
 from digitalizadora.services.application.scan_progress_tracker import ScanProgressTracker
-from digitalizadora.services.imaging.page_image_view_service import (
-    ENLARGED_VIEW_MAXIMUM_EDGE_PIXELS,
-    PageImageViewService,
-)
+from digitalizadora.services.imaging.page_image_view_service import PageImageViewService
 from digitalizadora.services.imaging.thumbnail_service import THUMBNAIL_MAXIMUM_EDGE_PIXELS
 
 
@@ -42,7 +40,9 @@ class LastScanViewService:
             return thumbnail_jpeg
         return self._image_view_service.build_view(thumbnail_jpeg, rotation, THUMBNAIL_MAXIMUM_EDGE_PIXELS)
 
-    def read_preview(self, scan_identifier: str, rotation: PageRotation) -> bytes:
+    def read_preview(
+        self, scan_identifier: str, rotation: PageRotation, enhancement: PdfEnhancement = NO_PDF_ENHANCEMENT
+    ) -> bytes:
         last_scan = self._progress_tracker.snapshot().last_scan
         if last_scan is None:
             raise NoLastScanError("There is no last scan")
@@ -57,6 +57,6 @@ class LastScanViewService:
         except OSError as error:
             raise SavedScanUnreadableError(f"The master of {scan_identifier} cannot be read") from error
         try:
-            return self._image_view_service.build_view(master_jpeg, rotation, ENLARGED_VIEW_MAXIMUM_EDGE_PIXELS)
+            return self._image_view_service.build_enhanced_view(master_jpeg, rotation, enhancement)
         except ScanFailedError as error:
             raise SavedScanUnreadableError(f"The master of {scan_identifier} is not an image") from error

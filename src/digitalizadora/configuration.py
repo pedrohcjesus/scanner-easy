@@ -24,9 +24,7 @@ class ApplicationConfiguration:
     scanner_address_override: str | None
 
     @classmethod
-    def from_environment(
-        cls, environment: Mapping[str, str], home_directory: Path
-    ) -> "ApplicationConfiguration":
+    def from_environment(cls, environment: Mapping[str, str], home_directory: Path) -> "ApplicationConfiguration":
         return cls(
             host=LOCAL_HOST,
             port=_read_port(environment),

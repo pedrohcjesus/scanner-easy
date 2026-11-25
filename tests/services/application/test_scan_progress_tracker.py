@@ -20,9 +20,7 @@ from tests.fakes.stored_scans import (
 
 STARTED_AT = STORED_SCAN_SCANNED_AT
 SCAN_REQUEST = ScanRequest(settings=ScanPreset.DOCUMENT.settings, output_format=OutputFormat.PDF)
-EMPTY_SNAPSHOT = ScanProgressSnapshot(
-    phase=ScanPhase.IDLE, scans_completed=0, last_scan=None, last_error_code=None
-)
+EMPTY_SNAPSHOT = ScanProgressSnapshot(phase=ScanPhase.IDLE, scans_completed=0, last_scan=None, last_error_code=None)
 
 
 @pytest.fixture
@@ -49,9 +47,7 @@ def test_begin_scan_moves_to_preparing(tracker: ScanProgressTracker) -> None:
     assert tracker.snapshot().phase is ScanPhase.PREPARING
 
 
-def test_begin_scan_returns_job_with_request_and_clock_time(
-    tracker: ScanProgressTracker, clock: FixedClock
-) -> None:
+def test_begin_scan_returns_job_with_request_and_clock_time(tracker: ScanProgressTracker, clock: FixedClock) -> None:
     clock.advance(90)
 
     job = tracker.begin_scan(SCAN_REQUEST)
@@ -183,9 +179,7 @@ def test_begin_scan_raises_while_preparing(tracker: ScanProgressTracker) -> None
 
 
 @pytest.mark.parametrize("transition_name", ["mark_scanning", "mark_saving"])
-def test_begin_scan_raises_while_scanning_or_saving(
-    tracker: ScanProgressTracker, transition_name: str
-) -> None:
+def test_begin_scan_raises_while_scanning_or_saving(tracker: ScanProgressTracker, transition_name: str) -> None:
     tracker.begin_scan(SCAN_REQUEST)
     getattr(tracker, transition_name)()
 

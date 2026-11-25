@@ -157,9 +157,7 @@ PAPER = (240, 240, 240)
 PAPER_BOX = (40, 60, 159, 219)
 SHEET_ON_DARK_LID = ScannedImage(build_scan_jpeg(LID_SIZE, [(PAPER_BOX, PAPER)], background=DARK_LID), "image/jpeg")
 CROPPING_JOB = ScanJob(
-    request=ScanRequest(
-        ScanPreset.DOCUMENT_ECONOMY.settings, OutputFormat.JPEG, ImageAdjustment(auto_crop=True)
-    ),
+    request=ScanRequest(ScanPreset.DOCUMENT_ECONOMY.settings, OutputFormat.JPEG, ImageAdjustment(auto_crop=True)),
     started_at=STARTED_AT,
 )
 
@@ -205,9 +203,7 @@ def test_the_stored_page_keeps_the_scanner_image_when_a_frame_is_found(page_capt
     assert read_jpeg_size(page_file.read_bytes()) == LID_SIZE
 
 
-def test_the_stored_page_is_the_unadjusted_master_whatever_the_request_asks(
-    page_capture, scan_encoder, drafts_folder
-):
+def test_the_stored_page_is_the_unadjusted_master_whatever_the_request_asks(page_capture, scan_encoder, drafts_folder):
     page_capture.store(SHEET_ON_DARK_LID, CROPPING_JOB)
 
     unadjusted_master = scan_encoder.encode_master(SHEET_ON_DARK_LID, PAGE_JOB).jpeg_content

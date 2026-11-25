@@ -14,7 +14,7 @@ DIMENSION_FIELD_SIZE_IN_BYTES = 2
 
 def read_segment_length(jpeg_content: bytes, segment_start: int) -> int:
     length_start = segment_start + MARKER_SIZE_IN_BYTES
-    return int.from_bytes(jpeg_content[length_start:length_start + LENGTH_FIELD_SIZE_IN_BYTES], BYTE_ORDER)
+    return int.from_bytes(jpeg_content[length_start : length_start + LENGTH_FIELD_SIZE_IN_BYTES], BYTE_ORDER)
 
 
 def find_segment(jpeg_content: bytes, marker_byte: int) -> int:
@@ -40,7 +40,7 @@ def declare_image_size(jpeg_content: bytes, width_pixels: int, height_pixels: in
     width_start = height_start + DIMENSION_FIELD_SIZE_IN_BYTES
     rewritten = bytearray(jpeg_content)
     rewritten[height_start:width_start] = height_pixels.to_bytes(DIMENSION_FIELD_SIZE_IN_BYTES, BYTE_ORDER)
-    rewritten[width_start:width_start + DIMENSION_FIELD_SIZE_IN_BYTES] = width_pixels.to_bytes(
+    rewritten[width_start : width_start + DIMENSION_FIELD_SIZE_IN_BYTES] = width_pixels.to_bytes(
         DIMENSION_FIELD_SIZE_IN_BYTES, BYTE_ORDER
     )
     return bytes(rewritten)

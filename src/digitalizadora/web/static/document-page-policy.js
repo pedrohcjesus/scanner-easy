@@ -115,8 +115,9 @@ function build_page_thumbnail_address(page_identifier, rotation_degrees) {
   return `${build_page_path(page_identifier)}/thumbnail?rotation_degrees=${rotation_degrees}`;
 }
 
-function build_page_preview_address(page_identifier, rotation_degrees) {
-  return `${build_page_path(page_identifier)}/preview?rotation_degrees=${rotation_degrees}`;
+function build_page_preview_address(page_identifier, rotation_degrees, enhancement_query = "") {
+  // The enhancement is part of the address too (see build_pdf_enhancement_query), for the same reason as the rotation.
+  return `${build_page_path(page_identifier)}/preview?rotation_degrees=${rotation_degrees}${enhancement_query}`;
 }
 
 function move_page(page_identifiers, page_identifier, target_index) {

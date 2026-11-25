@@ -103,7 +103,7 @@ class ScanOutputService:
 
     def _save_outputs(self, master_jpeg: bytes, framing: PageFraming, job: ScanJob) -> tuple[SavedScanFile, ...]:
         identity = OutputIdentity(job.started_at, job.request.settings.dots_per_inch, job.request.output_format)
-        request = OutputsRequest(framing, identity)
+        request = OutputsRequest(framing, identity, job.request.pdf_enhancement)
         encoded_scans = self._render_outputs(master_jpeg, request)
         output_paths = self._scan_output_repository.save_scans(encoded_scans)
         saved_files = []

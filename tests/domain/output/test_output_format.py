@@ -7,9 +7,7 @@ from digitalizadora.domain.output.output_format import OutputFormat
     ("output_format", "expected_extension"),
     [(OutputFormat.PDF, "pdf"), (OutputFormat.JPEG, "jpg")],
 )
-def test_file_extension_matches_format(
-    output_format: OutputFormat, expected_extension: str
-) -> None:
+def test_file_extension_matches_format(output_format: OutputFormat, expected_extension: str) -> None:
     assert output_format.file_extension == expected_extension
 
 

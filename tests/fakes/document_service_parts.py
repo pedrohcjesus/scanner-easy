@@ -40,6 +40,7 @@ from tests.fakes.document_drafts import DRAFT_CREATED_AT
 from tests.fakes.fixed_clock import FixedClock
 from tests.fakes.in_memory_settings_repository import InMemoryApplicationSettingsRepository
 from tests.fakes.observing_scanner_gateway import ObservingScriptedScannerGateway
+from tests.fakes.pdf_enhancements import without_enhancement
 from tests.fakes.recording_free_space_reader import RecordingFreeSpaceReader
 from tests.fakes.recording_scan_destinations import RecordingScanOutputService
 from tests.fakes.sample_images import build_sample_jpeg
@@ -158,7 +159,7 @@ def _build_finalizer(
         settings_repository, ScanFileNamingPolicy(FixedClock(DRAFT_CREATED_AT)), AtomicFileWriter()
     )
     return DocumentFinalizer(
-        DocumentPdfAssembler(PageFramingRenderer(), pdf_assembly_service),
+        DocumentPdfAssembler(PageFramingRenderer(), pdf_assembly_service, without_enhancement),
         scan_output_repository,
         StorageGuardService(free_space_reader),
     )
@@ -192,9 +193,7 @@ def build_document_service_parts(
         draft_store,
         crop_detection_service,
     )
-    pdf_assembly_service = ObservingPdfAssemblyService(
-        drafts_folder / CURRENT_DRAFT_FOLDER_NAME / MANIFEST_FILE_NAME
-    )
+    pdf_assembly_service = ObservingPdfAssemblyService(drafts_folder / CURRENT_DRAFT_FOLDER_NAME / MANIFEST_FILE_NAME)
     collaborators = DocumentDraftCollaborators(
         draft_store=draft_store,
         page_scanner=functools.partial(scan_service.scan_document_page, page_capture=page_capture),

@@ -46,7 +46,7 @@ def find_jfif_payload_start(jpeg_content: bytes) -> int | None:
         marker = jpeg_content[position + 1]
         if marker == START_OF_SCAN_MARKER_BYTE:
             return None
-        segment_length = int.from_bytes(jpeg_content[position + MARKER_SIZE_IN_BYTES:header_end], BYTE_ORDER)
+        segment_length = int.from_bytes(jpeg_content[position + MARKER_SIZE_IN_BYTES : header_end], BYTE_ORDER)
         segment_end = position + MARKER_SIZE_IN_BYTES + segment_length
         if segment_length < LENGTH_FIELD_SIZE_IN_BYTES or segment_end > len(jpeg_content):
             raise ScanFailedError("A JPEG segment declares an impossible length")
@@ -80,11 +80,11 @@ class JpegResolutionService:
         density_field = dots_per_inch.to_bytes(DENSITY_FIELD_SIZE_IN_BYTES, BYTE_ORDER)
         payload_start = find_jfif_payload_start(jpeg_content)
         if payload_start is None:
-            return START_OF_IMAGE + build_jfif_segment(density_field) + jpeg_content[len(START_OF_IMAGE):]
+            return START_OF_IMAGE + build_jfif_segment(density_field) + jpeg_content[len(START_OF_IMAGE) :]
         rewritten = bytearray(jpeg_content)
         rewritten[payload_start + JFIF_UNITS_OFFSET] = JFIF_UNITS_DOTS_PER_INCH
         x_start = payload_start + JFIF_X_DENSITY_OFFSET
         y_start = payload_start + JFIF_Y_DENSITY_OFFSET
-        rewritten[x_start:x_start + DENSITY_FIELD_SIZE_IN_BYTES] = density_field
-        rewritten[y_start:y_start + DENSITY_FIELD_SIZE_IN_BYTES] = density_field
+        rewritten[x_start : x_start + DENSITY_FIELD_SIZE_IN_BYTES] = density_field
+        rewritten[y_start : y_start + DENSITY_FIELD_SIZE_IN_BYTES] = density_field
         return bytes(rewritten)

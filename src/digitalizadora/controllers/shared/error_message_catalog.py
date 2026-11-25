@@ -23,17 +23,12 @@ ERROR_MESSAGES: Mapping[str, str] = MappingProxyType(
         "scan_failed": "A digitalização falhou. Confira se a tampa está fechada e tente de novo.",
         "scan_timed_out": "A impressora demorou demais para responder.",
         "scan_already_running": "Já existe uma digitalização em andamento.",
-        "insufficient_storage": (
-            "Pouco espaço livre na pasta de saída. Use um disco externo ou libere espaço."
-        ),
+        "insufficient_storage": ("Pouco espaço livre na pasta de saída. Use um disco externo ou libere espaço."),
         "output_folder_unavailable": (
-            "Não consigo gravar na pasta de saída. Se for um disco externo, confira se está "
-            "conectado."
+            "Não consigo gravar na pasta de saída. Se for um disco externo, confira se está conectado."
         ),
         "invalid_settings": "Ajustes inválidos.",
-        UNEXPECTED_ERROR_CODE: (
-            "Algo inesperado aconteceu. Veja o registro em ~/Library/Logs/Digitalizadora."
-        ),
+        UNEXPECTED_ERROR_CODE: ("Algo inesperado aconteceu. Veja o registro em ~/Library/Logs/Digitalizadora."),
         FORBIDDEN_HOST_CODE: "Acesso recusado: o endereço usado não é o da própria máquina.",
         MISSING_REQUEST_HEADER_CODE: "Requisição recusada: falta o cabeçalho X-Requested-With.",
         "no_open_document": "Não há documento em andamento. Adicione uma página para começar.",
@@ -45,12 +40,8 @@ ERROR_MESSAGES: Mapping[str, str] = MappingProxyType(
             "Nome de documento inválido: comprido demais ou só com pontos e caracteres invisíveis. "
             "Use um nome mais curto, com letras ou números."
         ),
-        "empty_document": (
-            "O documento não tem páginas. Adicione pelo menos uma página antes de salvar."
-        ),
-        "document_busy": (
-            "O documento está sendo salvo ou alterado. Aguarde um instante e tente de novo."
-        ),
+        "empty_document": ("O documento não tem páginas. Adicione pelo menos uma página antes de salvar."),
+        "document_busy": ("O documento está sendo salvo ou alterado. Aguarde um instante e tente de novo."),
         "draft_folder_in_use": (
             "O Digitalizadora já está aberto em outra janela do Terminal. "
             "Use aquela janela, ou feche-a antes de abrir de novo."
@@ -60,8 +51,7 @@ ERROR_MESSAGES: Mapping[str, str] = MappingProxyType(
             "Veja o registro em ~/Library/Logs/Digitalizadora."
         ),
         "insufficient_draft_storage": (
-            "Pouco espaço livre no disco do Mac para guardar as páginas do documento. "
-            "Libere espaço e tente de novo."
+            "Pouco espaço livre no disco do Mac para guardar as páginas do documento. Libere espaço e tente de novo."
         ),
         "document_assembly_failed": (
             "Não consegui montar o PDF porque uma página guardada não pôde ser lida como imagem. "
@@ -76,8 +66,7 @@ ERROR_MESSAGES: Mapping[str, str] = MappingProxyType(
             "Feche outros programas e tente de novo."
         ),
         "image_adjustment_failed": (
-            "Não consegui processar a imagem com a memória livre do Mac. "
-            "Escolha uma resolução menor e tente de novo."
+            "Não consegui processar a imagem com a memória livre do Mac. Escolha uma resolução menor e tente de novo."
         ),
         "invalid_crop": (
             "A moldura de corte é inválida: ela precisa ser um quadrilátero sem pontas viradas, dentro da "
@@ -91,15 +80,10 @@ ERROR_MESSAGES: Mapping[str, str] = MappingProxyType(
             "Não consegui ler o original da última digitalização para ajustá-la. "
             "Veja o registro em ~/Library/Logs/Digitalizadora."
         ),
-        "last_scan_busy": (
-            "A última digitalização está sendo ajustada. Aguarde um instante e tente de novo."
-        ),
-        "last_scan_not_editable": (
-            "O original desta digitalização não foi guardado, então ela não pode ser ajustada."
-        ),
+        "last_scan_busy": ("A última digitalização está sendo ajustada. Aguarde um instante e tente de novo."),
+        "last_scan_not_editable": ("O original desta digitalização não foi guardado, então ela não pode ser ajustada."),
         "insufficient_last_scan_storage": (
-            "Pouco espaço livre no disco do Mac para ajustar a última digitalização. "
-            "Libere espaço e tente de novo."
+            "Pouco espaço livre no disco do Mac para ajustar a última digitalização. Libere espaço e tente de novo."
         ),
         "last_scan_storage_unavailable": (
             "Não consigo guardar o original da última digitalização no disco do Mac. "

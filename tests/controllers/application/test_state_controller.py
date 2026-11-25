@@ -33,23 +33,17 @@ SETTINGS = ApplicationSettings(
     adjustment=ADJUSTMENT,
 )
 AVAILABLE_STORAGE = StorageState(free_space_in_bytes=5_000_000_000, estimated_pages_remaining=1200)
-UNAVAILABLE_STORAGE = StorageState(
-    free_space_in_bytes=0, estimated_pages_remaining=0, output_folder_available=False
-)
+UNAVAILABLE_STORAGE = StorageState(free_space_in_bytes=0, estimated_pages_remaining=0, output_folder_available=False)
 LAST_SCAN = replace(
     build_last_scan((SavedScanFile("2026_10_13__15_30_12_000000006.pdf", 734003, 1),)),
     output_folder=Path("/Volumes/External/scans"),
     scanned_at=SCANNED_AT,
 )
-IDLE_SNAPSHOT = ScanProgressSnapshot(
-    phase=ScanPhase.IDLE, scans_completed=0, last_scan=None, last_error_code=None
-)
+IDLE_SNAPSHOT = ScanProgressSnapshot(phase=ScanPhase.IDLE, scans_completed=0, last_scan=None, last_error_code=None)
 
 
 def build_failed_snapshot(error_code: str) -> ScanProgressSnapshot:
-    return ScanProgressSnapshot(
-        phase=ScanPhase.IDLE, scans_completed=0, last_scan=None, last_error_code=error_code
-    )
+    return ScanProgressSnapshot(phase=ScanPhase.IDLE, scans_completed=0, last_scan=None, last_error_code=error_code)
 
 
 class StubApplicationStateService:
@@ -106,9 +100,7 @@ def test_state_reports_the_current_phase_and_counter(
     assert (body["scan_phase"], body["scans_completed"]) == ("scanning", 3)
 
 
-def test_state_describes_the_last_result(
-    client: TestClient, state_service: StubApplicationStateService
-) -> None:
+def test_state_describes_the_last_result(client: TestClient, state_service: StubApplicationStateService) -> None:
     state_service.snapshot = ScanProgressSnapshot(
         phase=ScanPhase.IDLE, scans_completed=7, last_scan=LAST_SCAN, last_error_code=None
     )
@@ -178,6 +170,8 @@ def test_state_contains_the_settings(client: TestClient) -> None:
         "capture_mode": "document",
         "auto_crop": True,
         "crop_margin": True,
+        "pdf_contrast_level": 0,
+        "pdf_sharpness_level": 0,
     }
 
 

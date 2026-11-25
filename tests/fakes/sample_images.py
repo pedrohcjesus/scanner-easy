@@ -12,16 +12,10 @@ def build_sample_jpeg(
     dots_per_inch: int | None = None,
 ) -> bytes:
     size = (width_pixels, height_pixels)
-    horizontal_ramp = [
-        round(column * CHANNEL_MAXIMUM / max(width_pixels - 1, 1)) for column in range(width_pixels)
-    ]
-    vertical_ramp = [
-        round(row * CHANNEL_MAXIMUM / max(height_pixels - 1, 1)) for row in range(height_pixels)
-    ]
+    horizontal_ramp = [round(column * CHANNEL_MAXIMUM / max(width_pixels - 1, 1)) for column in range(width_pixels)]
+    vertical_ramp = [round(row * CHANNEL_MAXIMUM / max(height_pixels - 1, 1)) for row in range(height_pixels)]
     red_channel = Image.frombytes("L", size, bytes(horizontal_ramp) * height_pixels)
-    green_channel = Image.frombytes(
-        "L", size, b"".join(bytes([level]) * width_pixels for level in vertical_ramp)
-    )
+    green_channel = Image.frombytes("L", size, b"".join(bytes([level]) * width_pixels for level in vertical_ramp))
     blue_channel = Image.new("L", size, CHANNEL_MAXIMUM // 2)
     image = Image.merge("RGB", (red_channel, green_channel, blue_channel))
     save_options: dict[str, object] = {"quality": JPEG_QUALITY}

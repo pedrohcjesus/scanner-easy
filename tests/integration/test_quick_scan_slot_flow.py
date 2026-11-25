@@ -174,6 +174,7 @@ def test_adjusting_the_frames_by_the_api_writes_a_new_file_and_keeps_the_old_one
     on_disk = sorted(path.name for path in configuration.default_output_folder.iterdir())
     assert (response.status_code, len(new_names), on_disk) == (200, 1, sorted([*names_before, *new_names]))
 
+
 def test_removing_the_second_frame_keeps_both_old_files_and_lists_only_the_new_one(configuration):
     with build_client(configuration, TWO_PHOTOS) as client:
         save_settings(client, configuration.default_output_folder, auto_crop=True)
@@ -186,6 +187,7 @@ def test_removing_the_second_frame_keeps_both_old_files_and_lists_only_the_new_o
     listed = response.json()["last_result"]["file_names"]
     assert (len(listed), on_disk) == (1, sorted([*state["last_result"]["file_names"], *listed]))
 
+
 def test_adding_a_second_frame_writes_two_new_files_next_to_the_first(configuration):
     with build_client(configuration, ONE_PHOTO) as client:
         save_settings(client, configuration.default_output_folder, auto_crop=True)
@@ -196,6 +198,7 @@ def test_adding_a_second_frame_writes_two_new_files_next_to_the_first(configurat
 
     assert len(response.json()["last_result"]["file_names"]) == 2
     assert len(list(configuration.default_output_folder.iterdir())) == 3
+
 
 def test_the_state_reports_the_new_frames_and_a_new_revision_after_an_edit(configuration):
     with build_client(configuration, TWO_PHOTOS) as client:
@@ -255,6 +258,7 @@ def test_turning_the_last_scan_writes_turned_files_and_turns_the_frames_with_the
         [side for size in sizes_before for side in size[::-1]], abs=3
     )
 
+
 def test_a_turned_file_is_still_upright_in_its_own_orientation_after_four_turns(configuration):
     with build_client(configuration, ONE_PHOTO) as client:
         save_settings(client, configuration.default_output_folder, auto_crop=True)
@@ -265,6 +269,7 @@ def test_a_turned_file_is_still_upright_in_its_own_orientation_after_four_turns(
 
     with Image.open(last_result_paths(state_after)[0]) as image:
         assert has_upright_markers(image)
+
 
 def test_turning_a_pdf_scan_writes_a_new_pdf_with_the_physical_size_swapped(configuration):
     with build_client(configuration, ONE_PHOTO) as client:
@@ -279,6 +284,7 @@ def test_turning_a_pdf_scan_writes_a_new_pdf_with_the_physical_size_swapped(conf
             after = (float(pdf.pages[0].mediabox[2]), float(pdf.pages[0].mediabox[3]))
 
     assert (turned_path != path, after) == (True, pytest.approx(before[::-1], abs=1.0))
+
 
 def test_the_detection_finds_the_photos_of_a_scan_saved_whole(configuration):
     with build_client(configuration, TWO_PHOTOS) as client:

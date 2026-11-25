@@ -15,6 +15,9 @@ from digitalizadora.domain.imaging.page_framing import PageFraming
 from digitalizadora.domain.imaging.page_rotation import PageRotation
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.quick_scan.stored_scan import StoredScan
+from digitalizadora.domain.scanning.scanned_image import ScannedImage
+from tests.fakes.faded_pages import build_faded_page_jpeg
+from tests.fakes.pdf_enhancements import CONTRAST_ONLY
 from tests.fakes.quick_scan_parts import ONE_PHOTO, SCENE_SIZE, QuickScanParts, build_job, build_quick_scan_parts
 
 
@@ -116,3 +119,32 @@ def test_the_enlarged_view_of_a_pdf_scan_comes_from_the_master(parts):
     view = parts.last_scan_view_service.read_preview(stored_scan.last_scan.scan_identifier, PageRotation.NONE)
 
     assert size_of(view) == SCENE_SIZE
+
+
+FADED_PAGE = ScannedImage(build_faded_page_jpeg((100, 50)), "image/jpeg")
+PAPER_CORNER = (2, 2)
+FADED_PAPER_LEVEL = 190
+WHITE_FLOOR = 240
+
+
+def paper_level(jpeg_content: bytes) -> int:
+    with Image.open(io.BytesIO(jpeg_content)) as image:
+        return image.convert("L").getpixel(PAPER_CORNER)
+
+
+def test_the_enlarged_view_shows_the_enhancement_that_was_asked(parts):
+    stored_scan = parts.scan(FADED_PAGE, build_job(OutputFormat.PDF))
+
+    view = parts.last_scan_view_service.read_preview(
+        stored_scan.last_scan.scan_identifier, PageRotation.NONE, CONTRAST_ONLY
+    )
+
+    assert paper_level(view) >= WHITE_FLOOR
+
+
+def test_the_enlarged_view_shows_the_master_as_it_is_when_no_enhancement_is_asked(parts):
+    stored_scan = parts.scan(FADED_PAGE, build_job(OutputFormat.PDF))
+
+    view = parts.last_scan_view_service.read_preview(stored_scan.last_scan.scan_identifier, PageRotation.NONE)
+
+    assert paper_level(view) == pytest.approx(FADED_PAPER_LEVEL, abs=2)

@@ -224,9 +224,7 @@ RIGHT_CROP = rectangle((0.55, 0.1, 0.95, 0.9))
 
 
 def test_two_frames_found_are_both_stored_in_reading_order(drafts_folder):
-    _, detector = build_detector(
-        drafts_folder, WHITE_PAGE, StubCropDetectionService(crops=(RIGHT_CROP, LEFT_CROP))
-    )
+    _, detector = build_detector(drafts_folder, WHITE_PAGE, StubCropDetectionService(crops=(RIGHT_CROP, LEFT_CROP)))
 
     result = detector.detect_for_page(FIRST_PAGE_IDENTIFIER)
 
@@ -242,9 +240,7 @@ def test_the_regions_ignored_by_the_detection_are_counted_in_the_result(drafts_f
 
 
 def test_two_frames_found_on_a_turned_page_are_turned_with_it(drafts_folder):
-    store, detector = build_detector(
-        drafts_folder, WHITE_PAGE, StubCropDetectionService(crops=(LEFT_CROP, RIGHT_CROP))
-    )
+    store, detector = build_detector(drafts_folder, WHITE_PAGE, StubCropDetectionService(crops=(LEFT_CROP, RIGHT_CROP)))
     store.turn_page_clockwise(FIRST_PAGE_IDENTIFIER)
 
     crops = detector.detect_for_page(FIRST_PAGE_IDENTIFIER).draft.pages[0].framing.crops

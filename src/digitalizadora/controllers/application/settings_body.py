@@ -13,4 +13,6 @@ def build_settings_body(settings: ApplicationSettings) -> SettingsBody:
         "capture_mode": settings.capture_mode.value,
         "auto_crop": settings.adjustment.auto_crop,
         "crop_margin": settings.adjustment.crop_margin,
+        "pdf_contrast_level": settings.pdf_enhancement.contrast_level,
+        "pdf_sharpness_level": settings.pdf_enhancement.sharpness_level,
     }

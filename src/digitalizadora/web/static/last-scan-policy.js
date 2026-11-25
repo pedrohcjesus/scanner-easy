@@ -41,9 +41,11 @@ function build_last_scan_thumbnail_address(thumbnail_version) {
   return `${LAST_SCAN_PATH}/thumbnail?version=${thumbnail_version}`;
 }
 
-function build_last_scan_preview_address(scan_identifier, rotation_degrees) {
-  // The scan and the rotation are in the address: the answer never changes, so the browser can keep it for good.
-  return `${LAST_SCAN_PATH}/preview?scan_identifier=${scan_identifier}&rotation_degrees=${rotation_degrees}`;
+function build_last_scan_preview_address(scan_identifier, rotation_degrees, enhancement_query = "") {
+  // The scan, the rotation and the enhancement are in the address: the answer never changes, so the browser can keep
+  // it for good.
+  const view_address = `${LAST_SCAN_PATH}/preview?scan_identifier=${scan_identifier}`;
+  return `${view_address}&rotation_degrees=${rotation_degrees}${enhancement_query}`;
 }
 
 function join_names(names) {

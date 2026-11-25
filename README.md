@@ -21,6 +21,7 @@ Ou dê duplo clique em `iniciar-digitalizadora.command`: ele prepara o ambiente 
 
 - **Rápido** (padrão): Espaço digitaliza e grava um arquivo. **Documento**: Espaço acrescenta uma página; **Enter** (ou **Salvar**) grava um PDF com todas. Na grade dá para reordenar (arrastar, ◀ ▶ ou **Mover para…**), excluir, **Descartar última** (Backspace) e **Cancelar documento**. Um documento em andamento sobrevive a quedas.
 - **Cortar automaticamente**: acha até 2 fotos (ou uma folha menor que o vidro, inclusive tortas) e dá uma **moldura** a cada uma. **Ampliar** abre o editor: arraste cantos, lados, o interior ou a alça de giro; **Girar ↻** gira a página; **Detectar automaticamente** refaz as molduras; **Aplicar** grava.
+- **Realce do PDF** (opcional, só para PDF; o JPG nunca é alterado): **Contraste mais definido** deixa o papel mais branco e o texto mais escuro; **Mais nitidez** reforça as bordas das letras. Cada um tem uma barra de 0 (desligado) a 100 (mais forte), independente da outra, e o nível escolhido fica salvo para os próximos documentos. Para ver o efeito antes de decidir, digitalize uma página e abra **Ampliar**: a imagem mostra a página com o realce, e as mesmas duas barras ficam ali; ao soltar uma, a imagem recarrega com o novo nível. O realce é feito ao gravar o PDF, depois do corte; o original continua sem alterações.
 - O original do scanner fica guardado sem alterações. Cada **Aplicar**, **Girar** ou **Detectar** gera arquivos novos a partir dele, em qualidade JPEG 100, e mantém os anteriores. Uma imagem sem corte e sem giro mantém os bytes do scanner.
 - **Onde ficam os arquivos**: na pasta de saída (padrão `~/Pictures/Digitalizadora`). Nome: `AAAA_MM_DD__HH_MM_SS_NNNNNNNNN.pdf` ou `.jpg` (data e hora locais e nanossegundos). Uma gravação com vários arquivos (duas fotos) repete o nome e acrescenta `__1`, `__2`, na ordem de leitura. No modo Documento com nome, o PDF vira `<nome>.pdf`, e um nome repetido vira `<nome> (2).pdf`. O app nunca sobrescreve nem apaga arquivos da pasta de saída.
 - O app recusa digitalizar com menos de 1 GiB livre na pasta de saída (e, no modo Documento, no disco interno).
@@ -37,6 +38,8 @@ Salvos na hora, em `~/Library/Application Support/Digitalizadora/settings.json`.
 | Cor | Colorido, tons de cinza | Colorido |
 | Cortar automaticamente | ligado, desligado | desligado |
 | Margem de segurança no corte | ligada, desligada | ligada |
+| Contraste mais definido (PDF) | de 0 (desligado) a 100 | 0 |
+| Mais nitidez (PDF) | de 0 (desligada) a 100 | 0 |
 | Pasta de saída | caminho completo (`/...` ou `~/...`) | `~/Pictures/Digitalizadora` |
 
 Variáveis de ambiente: `DIGITALIZADORA_PORT` (porta, padrão 8765), `DIGITALIZADORA_OUTPUT_FOLDER` (pasta de saída inicial) e `DIGITALIZADORA_SCANNER_ADDRESS` (endereço da impressora no Wi-Fi, por exemplo `http://HP000000000001.local:8080/eSCL`).

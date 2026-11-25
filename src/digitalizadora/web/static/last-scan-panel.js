@@ -74,7 +74,8 @@ class LastScanPanel {
       progress_text: FRAME_SAVING_TEXT,
       rotation_degrees: result.rotation_degrees,
       crops: result.crops,
-      build_preview_address: (rotation_degrees) => build_last_scan_preview_address(scan_identifier, rotation_degrees),
+      build_preview_address: (rotation_degrees) =>
+        build_last_scan_preview_address(scan_identifier, rotation_degrees, this.panel_services.read_enhancement_query()),
       requests: {
         rotate_page: () => ({ method: "POST", path: LAST_SCAN_ROTATION_PATH }),
         set_crops: (frames) => ({ method: "PUT", path: LAST_SCAN_CROPS_PATH, body: build_crops_request_body(frames) }),

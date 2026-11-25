@@ -18,6 +18,7 @@ from digitalizadora.domain.errors import (
 from digitalizadora.domain.imaging.image_adjustment import NO_ADJUSTMENT, ImageAdjustment
 from digitalizadora.domain.imaging.page_crop import PageCrop
 from digitalizadora.domain.imaging.page_rotation import PageRotation
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.ports import Clock
 from digitalizadora.domain.scanning.scan_request import ScanRequest
@@ -75,9 +76,11 @@ class DocumentDraftService:
         # No lock: a thumbnail file never changes after it is written.
         return self._page_views.read_thumbnail(page_identifier, rotation)
 
-    def read_preview(self, page_identifier: str, rotation: PageRotation) -> bytes:
+    def read_preview(
+        self, page_identifier: str, rotation: PageRotation, enhancement: PdfEnhancement = NO_PDF_ENHANCEMENT
+    ) -> bytes:
         # No lock either: the stored page never changes, and a deleted one fails like a missing file.
-        return self._page_views.read_preview(page_identifier, rotation)
+        return self._page_views.read_preview(page_identifier, rotation, enhancement)
 
     def ensure_can_add_page(self) -> None:
         self._scan_service.ensure_scan_can_start()

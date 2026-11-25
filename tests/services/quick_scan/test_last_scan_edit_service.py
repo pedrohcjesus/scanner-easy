@@ -1,5 +1,6 @@
 import asyncio
 import errno
+import io
 import threading
 from collections.abc import Sequence
 from dataclasses import replace
@@ -26,7 +27,9 @@ from digitalizadora.domain.quick_scan.stored_scan import StoredScan
 from digitalizadora.domain.scanning.scanned_image import ScannedImage
 from digitalizadora.repositories.storage.file_system_scan_output_repository import FileSystemScanOutputRepository
 from digitalizadora.services.quick_scan.last_scan_edit_service import LastScanEditService
+from tests.fakes.faded_pages import build_faded_page_jpeg
 from tests.fakes.page_crops import quadrilateral, rectangle
+from tests.fakes.pdf_enhancements import BOTH_ENHANCEMENTS
 from tests.fakes.quick_scan_parts import (
     ONE_PHOTO,
     PHOTO_SIZE,
@@ -106,6 +109,7 @@ async def test_turning_a_jpg_writes_a_new_file_with_the_dimensions_swapped(parts
 
     assert latest_file_size(parts) == SCENE_SIZE[::-1]
 
+
 async def test_turning_a_pdf_writes_a_new_one_with_the_physical_size_swapped(parts, service):
     parts.scan(ONE_PHOTO, build_job(OutputFormat.PDF))
 
@@ -116,6 +120,7 @@ async def test_turning_a_pdf_writes_a_new_one_with_the_physical_size_swapped(par
             (SCENE_SIZE[1] * 72 / 300, SCENE_SIZE[0] * 72 / 300), abs=1.0
         )
 
+
 async def test_turning_keeps_the_density_of_the_file(parts, service):
     one_whole_scan(parts)
 
@@ -123,6 +128,7 @@ async def test_turning_keeps_the_density_of_the_file(parts, service):
 
     with Image.open(parts.output_folder / latest_file_names(parts)[0]) as image:
         assert image.info["dpi"] == pytest.approx((300, 300), abs=1)
+
 
 async def test_turning_raises_the_revision_by_one(parts, service):
     one_whole_scan(parts)
@@ -158,6 +164,7 @@ async def test_four_turns_bring_the_file_back_to_its_size(parts, service):
 
     assert latest_file_size(parts) == SCENE_SIZE
 
+
 async def test_turning_leaves_the_master_in_the_slot_untouched(parts, service):
     one_whole_scan(parts)
     master_path = parts.slot_repository.master_file_path(current_last_scan(parts).scan_identifier)
@@ -188,7 +195,6 @@ async def test_turning_lists_the_new_file_with_its_size_in_the_slot(parts, servi
     assert (saved_file.file_name, saved_file.size_in_bytes) == (SECOND_FILE, new_file_size)
 
 
-
 async def test_turning_answers_the_new_last_scan(parts, service):
     one_whole_scan(parts)
 
@@ -206,6 +212,7 @@ async def test_turning_two_framed_photos_writes_two_new_files_turned(parts, serv
     assert [latest_file_size(parts, index) for index in (0, 1)] == pytest.approx(
         [size[::-1] for size in sizes_before], abs=2
     )
+
 
 async def test_turning_two_framed_photos_turns_their_frames_with_the_page(parts, service):
     two_photo_scan(parts)
@@ -229,6 +236,7 @@ async def test_setting_the_same_crops_changes_nothing(parts, service):
     assert (revision_of(parts), parts.saved_names()) == (revision_before, names_before)
     assert result.last_scan == current_last_scan(parts)
 
+
 async def test_adding_a_second_frame_writes_two_new_files_and_keeps_the_old_one(parts, service):
     parts.scan(ONE_PHOTO, build_job(OutputFormat.JPEG, WITH_AUTO_CROP))
 
@@ -239,6 +247,7 @@ async def test_adding_a_second_frame_writes_two_new_files_and_keeps_the_old_one(
         [SECOND_WRITE_FIRST_PHOTO, SECOND_WRITE_SECOND_PHOTO],
     )
 
+
 async def test_new_files_after_the_output_folder_changed_go_next_to_the_first_file(parts, service, tmp_path):
     parts.scan(ONE_PHOTO, build_job(OutputFormat.JPEG, WITH_AUTO_CROP))
     settings = parts.settings_repository.load()
@@ -247,6 +256,7 @@ async def test_new_files_after_the_output_folder_changed_go_next_to_the_first_fi
     await service.set_crops([LEFT_BOX, RIGHT_BOX])
 
     assert parts.saved_names() == [FIRST_FILE, SECOND_WRITE_FIRST_PHOTO, SECOND_WRITE_SECOND_PHOTO]
+
 
 async def test_a_scan_edited_after_the_output_folder_changed_can_still_be_turned(parts, service, tmp_path):
     parts.scan(ONE_PHOTO, build_job(OutputFormat.JPEG, WITH_AUTO_CROP))
@@ -279,12 +289,14 @@ async def test_adding_a_second_frame_lists_only_the_new_files_in_the_slot(parts,
         SECOND_WRITE_SECOND_PHOTO,
     ]
 
+
 async def test_each_file_has_the_size_of_its_frame(parts, service):
     one_whole_scan(parts)
 
     await service.set_crops([LEFT_BOX, RIGHT_BOX])
 
     assert [latest_file_size(parts, index) for index in (0, 1)] == pytest.approx([(117, 160), (117, 160)], abs=2)
+
 
 async def test_the_new_files_get_names_after_the_existing_ones(parts, service):
     one_whole_scan(parts)
@@ -297,6 +309,7 @@ async def test_the_new_files_get_names_after_the_existing_ones(parts, service):
         "2026_10_13__15_30_12_000000002__2.jpg",
     ]
 
+
 async def test_removing_a_frame_writes_one_new_file_and_deletes_nothing(parts, service):
     two_photo_scan(parts)
 
@@ -307,6 +320,7 @@ async def test_removing_a_frame_writes_one_new_file_and_deletes_nothing(parts, s
         [SECOND_FILE],
     )
 
+
 async def test_removing_the_first_frame_writes_the_second_photo_as_the_new_file(parts, service):
     two_photo_scan(parts)
     second_crop = current_last_scan(parts).framing.crops[1]
@@ -314,6 +328,7 @@ async def test_removing_the_first_frame_writes_the_second_photo_as_the_new_file(
     await service.set_crops([second_crop])
 
     assert latest_file_size(parts) == pytest.approx(PHOTO_SIZE, abs=15)
+
 
 async def test_a_file_edited_after_it_was_saved_stays_as_it_is(parts, service):
     two_photo_scan(parts)
@@ -325,6 +340,7 @@ async def test_a_file_edited_after_it_was_saved_stays_as_it_is(parts, service):
 
     assert second_path.read_bytes() == edited_content
 
+
 async def test_an_edit_works_when_the_earlier_files_are_gone(parts, service):
     two_photo_scan(parts)
     (parts.output_folder / FIRST_WRITE_FIRST_PHOTO).unlink()
@@ -334,12 +350,14 @@ async def test_an_edit_works_when_the_earlier_files_are_gone(parts, service):
 
     assert parts.saved_names() == latest_file_names(parts)
 
+
 async def test_removing_all_the_frames_writes_one_whole_new_file(parts, service):
     two_photo_scan(parts)
 
     await service.set_crops([])
 
     assert (latest_file_size(parts), len(parts.saved_names()), len(latest_file_names(parts))) == (SCENE_SIZE, 3, 1)
+
 
 async def test_a_new_frame_writes_a_cropped_file(parts, service):
     one_whole_scan(parts)
@@ -348,6 +366,7 @@ async def test_a_new_frame_writes_a_cropped_file(parts, service):
 
     assert latest_file_size(parts) != SCENE_SIZE
 
+
 async def test_a_tilted_frame_is_written_upright_with_the_size_of_its_edges(parts, service):
     one_whole_scan(parts)
 
@@ -355,6 +374,7 @@ async def test_a_tilted_frame_is_written_upright_with_the_size_of_its_edges(part
 
     top_edge = (0.5 * SCENE_SIZE[0], 0.12 * SCENE_SIZE[1])
     assert latest_file_size(parts)[0] == pytest.approx((top_edge[0] ** 2 + top_edge[1] ** 2) ** 0.5, abs=2)
+
 
 async def test_setting_crops_raises_the_revision(parts, service):
     one_whole_scan(parts)
@@ -381,6 +401,7 @@ async def test_every_edit_keeps_the_files_of_the_scan_as_they_were(parts, servic
 
     assert all((parts.output_folder / name).read_bytes() == content for name, content in contents_before.items())
 
+
 async def test_two_equal_edits_in_a_row_write_files_with_different_names(parts, service):
     one_whole_scan(parts)
 
@@ -388,6 +409,7 @@ async def test_two_equal_edits_in_a_row_write_files_with_different_names(parts, 
     await service.rotate_clockwise()
 
     assert len(set(parts.saved_names())) == 3
+
 
 async def test_detecting_two_photos_on_a_scan_saved_whole_writes_two_new_files(parts, service):
     parts.scan(TWO_PHOTOS, build_job(OutputFormat.JPEG, WHOLE_IMAGE))
@@ -399,6 +421,7 @@ async def test_detecting_two_photos_on_a_scan_saved_whole_writes_two_new_files(p
         [FIRST_FILE, SECOND_WRITE_FIRST_PHOTO, SECOND_WRITE_SECOND_PHOTO],
         [SECOND_WRITE_FIRST_PHOTO, SECOND_WRITE_SECOND_PHOTO],
     )
+
 
 async def test_detecting_reports_no_regions_ignored_for_two_photos(parts, service):
     parts.scan(TWO_PHOTOS, build_job(OutputFormat.JPEG, WHOLE_IMAGE))
@@ -500,9 +523,7 @@ async def test_a_failed_edit_restores_the_manifest_to_the_framing_of_before(tmp_
         ScriptedFileWriter({SECOND_FILE: OSError(errno.EIO, "disk error")}),
     )
     failing_parts = build_quick_scan_parts(tmp_path, output_repository=failing_output_repository)
-    failing_parts.progress_tracker.restore_last_scan(
-        stored_scan_of(parts.progress_tracker.snapshot().last_scan)
-    )
+    failing_parts.progress_tracker.restore_last_scan(stored_scan_of(parts.progress_tracker.snapshot().last_scan))
 
     with pytest.raises(OutputFolderUnavailableError):
         await failing_parts.last_scan_edit_service.rotate_clockwise()
@@ -578,3 +599,59 @@ async def test_a_slot_that_holds_another_scan_than_the_last_one_is_not_edited(tm
         await parts.last_scan_edit_service.rotate_clockwise()
 
     assert revision_of(parts) == revision_before
+
+
+FADED_PAGE = ScannedImage(build_faded_page_jpeg((100, 50)), "image/jpeg")
+PAPER_CORNER = (2, 2)
+FADED_PAPER_LEVEL = 190
+WHITE_FLOOR = 240
+
+
+def choose_enhancement_after_the_scan(parts: QuickScanParts) -> None:
+    saved = parts.settings_repository.load()
+    parts.settings_repository.save(replace(saved, pdf_enhancement=BOTH_ENHANCEMENTS))
+
+
+def paper_level_of_the_latest_pdf(parts: QuickScanParts) -> int:
+    with pikepdf.open(parts.output_folder / latest_file_names(parts)[0]) as pdf:
+        embedded_jpeg = next(iter(pdf.pages[0].get_images().values())).read_raw_bytes()
+    with Image.open(io.BytesIO(embedded_jpeg)) as image:
+        return image.convert("L").getpixel(PAPER_CORNER)
+
+
+async def test_turning_a_pdf_applies_the_enhancement_chosen_by_then(parts, service):
+    parts.scan(FADED_PAGE, build_job(OutputFormat.PDF))
+    choose_enhancement_after_the_scan(parts)
+
+    await service.rotate_clockwise()
+
+    assert paper_level_of_the_latest_pdf(parts) >= WHITE_FLOOR
+
+
+async def test_turning_a_pdf_leaves_it_as_the_scanner_made_it_when_no_enhancement_is_chosen(parts, service):
+    parts.scan(FADED_PAGE, build_job(OutputFormat.PDF))
+
+    await service.rotate_clockwise()
+
+    assert paper_level_of_the_latest_pdf(parts) == pytest.approx(FADED_PAPER_LEVEL, abs=2)
+
+
+async def test_turning_a_jpg_never_applies_the_enhancement(parts, service):
+    parts.scan(FADED_PAGE, build_job(OutputFormat.JPEG))
+    choose_enhancement_after_the_scan(parts)
+
+    await service.rotate_clockwise()
+
+    with Image.open(parts.output_folder / latest_file_names(parts)[0]) as image:
+        assert image.convert("L").getpixel(PAPER_CORNER) == pytest.approx(FADED_PAPER_LEVEL, abs=2)
+
+
+async def test_turning_a_pdf_keeps_the_master_as_the_scanner_made_it(parts, service):
+    parts.scan(FADED_PAGE, build_job(OutputFormat.PDF))
+    master_path = parts.slot_repository.master_file_path(current_last_scan(parts).scan_identifier)
+    master_before = master_path.read_bytes()
+    choose_enhancement_after_the_scan(parts)
+
+    await service.rotate_clockwise()
+
+    assert master_path.read_bytes() == master_before

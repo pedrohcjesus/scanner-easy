@@ -19,6 +19,7 @@ from digitalizadora.controllers.quick_scan.scan_controller import ScanController
 from digitalizadora.controllers.shared.error_message_catalog import ErrorMessageCatalog
 from digitalizadora.domain.documents.document_draft import generate_draft_session, generate_page_identifier
 from digitalizadora.domain.errors import InsufficientStorageError, OutputFolderUnavailableError
+from digitalizadora.domain.imaging.pdf_enhancement import PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.output.scan_file_naming_policy import ScanFileNamingPolicy
 from digitalizadora.domain.ports import ApplicationSettingsRepository, Clock, ScannerGateway
@@ -120,6 +121,7 @@ class _SharedServices:
 
     clock: Clock
     crop_detection: PageCropDetectionService
+    enhancement: Callable[[], PdfEnhancement]
     image_view: PageImageViewService
     page_framing_renderer: PageFramingRenderer
     scan_encoder: ScanEncoder
@@ -253,6 +255,7 @@ def _build_shared_services(
     return _SharedServices(
         clock=clock,
         crop_detection=PageCropDetectionService(lambda: settings_repository.load().adjustment.crop_margin),
+        enhancement=lambda: settings_repository.load().pdf_enhancement,
         image_view=PageImageViewService(),
         page_framing_renderer=page_framing_renderer,
         scan_encoder=scan_encoder,
@@ -295,11 +298,10 @@ def _build_services(
                 output_renderer=shared_services.output_renderer,
                 crop_detection_service=shared_services.crop_detection,
                 thumbnail_service=shared_services.thumbnail,
+                enhancement_provider=shared_services.enhancement,
             ),
         ),
-        last_scan_view=LastScanViewService(
-            progress_tracker, repositories.quick_scan_slot, shared_services.image_view
-        ),
+        last_scan_view=LastScanViewService(progress_tracker, repositories.quick_scan_slot, shared_services.image_view),
     )
 
 
@@ -312,7 +314,7 @@ def _build_document_draft_service(
         DraftIdentitySource(draft_session=generate_draft_session(), page_identifier_factory=generate_page_identifier),
     )
     page_capture = DocumentPageCapture(shared_services.scan_encoder, draft_store, shared_services.crop_detection)
-    pdf_assembler = DocumentPdfAssembler(PageFramingRenderer(), PdfAssemblyService())
+    pdf_assembler = DocumentPdfAssembler(PageFramingRenderer(), PdfAssemblyService(), shared_services.enhancement)
     finalizer = DocumentFinalizer(pdf_assembler, repositories.scan_output, shared_services.storage_guard)
     # The destination is bound once here, so DocumentDraftService never depends on DocumentPageCapture.
     page_scanner = functools.partial(scan_service.scan_document_page, page_capture=page_capture)

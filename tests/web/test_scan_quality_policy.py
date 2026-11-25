@@ -44,4 +44,3 @@ def test_expected_scan_duration_text(policy_results: dict, expression: str, expe
 @pytest.mark.parametrize(("expression", "expected"), WARNING_CASES)
 def test_resolution_warning_text(policy_results: dict, expression: str, expected: object) -> None:
     assert policy_results[expression] == expected
-

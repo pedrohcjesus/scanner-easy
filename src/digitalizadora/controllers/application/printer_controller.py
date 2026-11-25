@@ -61,9 +61,5 @@ class PrinterController:
             "display_name": connection_state.display_name,
             "scanner_state": None if scanner_state is None else scanner_state.value,
             "route": None if route is None else route.value,
-            "error": (
-                None
-                if error_code is None
-                else build_error_body(self._error_message_catalog, error_code)
-            ),
+            "error": (None if error_code is None else build_error_body(self._error_message_catalog, error_code)),
         }

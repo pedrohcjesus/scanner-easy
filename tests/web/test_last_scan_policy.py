@@ -117,24 +117,18 @@ EDIT_CASES = [
 ]
 
 TEXT_CASES = [
-    pytest.param(
-        "LAST_SCAN_HINT_TEXT", "Cada ajuste salva arquivos novos e mantém os anteriores.", id="hint"
-    ),
+    pytest.param("LAST_SCAN_HINT_TEXT", "Cada ajuste salva arquivos novos e mantém os anteriores.", id="hint"),
     pytest.param(
         "LAST_SCAN_NOT_EDITABLE_HINT_TEXT",
         "O original desta digitalização não foi guardado; os arquivos foram salvos normalmente.",
         id="original-not-kept",
     ),
     pytest.param("LAST_SCAN_GONE_TEXT", "Essa digitalização foi substituída por outra.", id="scan-replaced"),
-    pytest.param(
-        "LAST_SCAN_RELOAD_ERROR_CODES.includes('no_last_scan')", True, id="a-missing-scan-reloads-the-state"
-    ),
+    pytest.param("LAST_SCAN_RELOAD_ERROR_CODES.includes('no_last_scan')", True, id="a-missing-scan-reloads-the-state"),
     pytest.param(
         "LAST_SCAN_RELOAD_ERROR_CODES.includes('last_scan_replaced')", True, id="a-replaced-scan-reloads-the-state"
     ),
-    pytest.param(
-        "LAST_SCAN_RELOAD_ERROR_CODES.includes('invalid_crop')", False, id="an-invalid-crop-does-not-reload"
-    ),
+    pytest.param("LAST_SCAN_RELOAD_ERROR_CODES.includes('invalid_crop')", False, id="an-invalid-crop-does-not-reload"),
 ]
 
 CLASSIFICATION_CASES = [

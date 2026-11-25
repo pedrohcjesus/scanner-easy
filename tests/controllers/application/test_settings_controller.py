@@ -8,6 +8,7 @@ from digitalizadora.controllers.application.settings_controller import SettingsC
 from digitalizadora.controllers.shared.error_message_catalog import ErrorMessageCatalog
 from digitalizadora.domain.errors import OutputFolderUnavailableError
 from digitalizadora.domain.imaging.image_adjustment import ImageAdjustment
+from digitalizadora.domain.imaging.pdf_enhancement import PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.scanning.color_mode import ColorMode
 from digitalizadora.domain.scanning.scan_settings import ScanSettings
@@ -70,6 +71,8 @@ def test_get_settings_returns_the_saved_settings(client: TestClient) -> None:
             "capture_mode": "document",
             "auto_crop": False,
             "crop_margin": True,
+            "pdf_contrast_level": 0,
+            "pdf_sharpness_level": 0,
         },
     )
 
@@ -84,6 +87,8 @@ def test_put_settings_returns_the_new_settings(client: TestClient) -> None:
             "capture_mode": "document",
             "auto_crop": False,
             "crop_margin": True,
+            "pdf_contrast_level": 0,
+            "pdf_sharpness_level": 0,
         },
     )
 
@@ -114,9 +119,7 @@ def test_put_settings_with_an_unknown_format_answers_422(client: TestClient) -> 
     "invalid_folder",
     ["scans", "/Volumes/External/sc\u0000ans", "~digitalizadora-user-that-does-not-exist/scans"],
 )
-def test_put_settings_with_an_invalid_folder_answers_422(
-    client: TestClient, invalid_folder: str
-) -> None:
+def test_put_settings_with_an_invalid_folder_answers_422(client: TestClient, invalid_folder: str) -> None:
     response = client.put("/api/settings", json={**VALID_BODY, "output_folder": invalid_folder})
 
     assert (response.status_code, response.json()) == (
@@ -329,3 +332,51 @@ def test_a_mistyped_crop_margin_answers_422_and_saves_nothing(
     response = client.put("/api/settings", json={**VALID_BODY, "crop_margin": "false"})
 
     assert (response.status_code, settings_repository.load()) == (HTTPStatus.UNPROCESSABLE_ENTITY, INITIAL_SETTINGS)
+
+
+def test_put_settings_saves_the_enhancement_choices(
+    client: TestClient, settings_repository: InMemoryApplicationSettingsRepository
+) -> None:
+    client.put("/api/settings", json={**VALID_BODY, "pdf_contrast_level": 60, "pdf_sharpness_level": 40})
+
+    assert settings_repository.load().pdf_enhancement == PdfEnhancement(60, 40)
+
+
+def test_put_settings_answers_the_enhancement_choices_it_saved(client: TestClient) -> None:
+    response = client.put("/api/settings", json={**VALID_BODY, "pdf_sharpness_level": 40})
+
+    body = response.json()
+    assert (body["pdf_contrast_level"], body["pdf_sharpness_level"]) == (0, 40)
+
+
+def test_get_settings_returns_the_saved_enhancement_choices(client: TestClient) -> None:
+    client.put("/api/settings", json={**VALID_BODY, "pdf_contrast_level": 60})
+
+    body = client.get("/api/settings").json()
+    assert (body["pdf_contrast_level"], body["pdf_sharpness_level"]) == (60, 0)
+
+
+def test_a_client_that_does_not_send_the_enhancement_keeps_the_saved_choices(client: TestClient) -> None:
+    client.put("/api/settings", json={**VALID_BODY, "pdf_contrast_level": 60, "pdf_sharpness_level": 40})
+
+    client.put("/api/settings", json=VALID_BODY)
+
+    body = client.get("/api/settings").json()
+    assert (body["pdf_contrast_level"], body["pdf_sharpness_level"]) == (60, 40)
+
+
+@pytest.mark.parametrize("field", ["pdf_contrast_level", "pdf_sharpness_level"])
+@pytest.mark.parametrize("invalid_level", ["60", True, 60.5, -1, 101])
+def test_an_invalid_enhancement_level_answers_422_and_saves_nothing(
+    client: TestClient, settings_repository: InMemoryApplicationSettingsRepository, field: str, invalid_level: object
+) -> None:
+    response = client.put("/api/settings", json={**VALID_BODY, field: invalid_level})
+
+    assert (response.status_code, settings_repository.load()) == (HTTPStatus.UNPROCESSABLE_ENTITY, INITIAL_SETTINGS)
+
+
+@pytest.mark.parametrize("level", [0, 100])
+def test_the_lowest_and_the_highest_enhancement_levels_are_accepted(client: TestClient, level: int) -> None:
+    response = client.put("/api/settings", json={**VALID_BODY, "pdf_contrast_level": level})
+
+    assert (response.status_code, response.json()["pdf_contrast_level"]) == (HTTPStatus.OK, level)

@@ -22,6 +22,7 @@ from digitalizadora.services.application.scan_progress_tracker import ScanProgre
 from digitalizadora.services.imaging.page_image_view_service import PageImageViewService
 from digitalizadora.services.quick_scan.last_scan_view_service import LastScanViewService
 from tests.controllers.controller_test_support import SCANNED_AT, build_test_client
+from tests.fakes.faded_pages import build_faded_page_jpeg
 from tests.fakes.fixed_clock import FixedClock
 from tests.fakes.sample_images import build_sample_jpeg
 from tests.fakes.stored_scans import build_stored_scan
@@ -40,9 +41,7 @@ def slot_repository(tmp_path: Path) -> FileSystemQuickScanSlotRepository:
 
 
 @pytest.fixture
-def client(
-    progress_tracker: ScanProgressTracker, slot_repository: FileSystemQuickScanSlotRepository
-) -> TestClient:
+def client(progress_tracker: ScanProgressTracker, slot_repository: FileSystemQuickScanSlotRepository) -> TestClient:
     view_service = LastScanViewService(progress_tracker, slot_repository, PageImageViewService())
     return build_test_client(PreviewController(view_service, ErrorMessageCatalog()).build_router())
 
@@ -53,9 +52,7 @@ def test_thumbnail_is_404_before_the_first_scan(client: TestClient) -> None:
     assert response.status_code == HTTPStatus.NOT_FOUND
 
 
-def test_thumbnail_is_served_as_jpeg_after_a_scan(
-    client: TestClient, progress_tracker: ScanProgressTracker
-) -> None:
+def test_thumbnail_is_served_as_jpeg_after_a_scan(client: TestClient, progress_tracker: ScanProgressTracker) -> None:
     thumbnail_jpeg = build_sample_jpeg()
     progress_tracker.begin_scan(SCAN_REQUEST)
     progress_tracker.mark_completed(build_stored_scan(thumbnail_jpeg))
@@ -69,9 +66,7 @@ def test_thumbnail_is_served_as_jpeg_after_a_scan(
     )
 
 
-def test_thumbnail_is_never_cached_by_the_browser(
-    client: TestClient, progress_tracker: ScanProgressTracker
-) -> None:
+def test_thumbnail_is_never_cached_by_the_browser(client: TestClient, progress_tracker: ScanProgressTracker) -> None:
     progress_tracker.begin_scan(SCAN_REQUEST)
     progress_tracker.mark_completed(build_stored_scan(build_sample_jpeg()))
 
@@ -94,9 +89,7 @@ def test_thumbnail_stays_available_after_a_later_failure(
     assert response.content == thumbnail_jpeg
 
 
-def keep_a_master(
-    slot_repository: FileSystemQuickScanSlotRepository, progress_tracker: ScanProgressTracker
-) -> str:
+def keep_a_master(slot_repository: FileSystemQuickScanSlotRepository, progress_tracker: ScanProgressTracker) -> str:
     stored_scan = build_stored_scan(build_sample_jpeg())
     progress_tracker.begin_scan(SCAN_REQUEST)
     progress_tracker.mark_completed(stored_scan)
@@ -179,3 +172,55 @@ def test_the_enlarged_view_of_a_master_that_vanished_is_404(client, progress_tra
     response = client.get(f"/api/scans/last/preview?scan_identifier={identifier}")
 
     assert response.status_code == HTTPStatus.NOT_FOUND
+
+
+PAPER_CORNER = (2, 2)
+FADED_PAPER_LEVEL = 190
+WHITE_FLOOR = 240
+
+
+def keep_a_faded_master(
+    slot_repository: FileSystemQuickScanSlotRepository, progress_tracker: ScanProgressTracker
+) -> str:
+    stored_scan = build_stored_scan(build_sample_jpeg())
+    progress_tracker.begin_scan(SCAN_REQUEST)
+    progress_tracker.mark_completed(stored_scan)
+    identifier = stored_scan.last_scan.scan_identifier
+    faded_master = build_faded_page_jpeg((100, 50))
+    slot_repository.write_master_files(QuickScanMasterFiles(identifier, faded_master, b"t"))
+    return identifier
+
+
+def paper_level(response_content: bytes) -> int:
+    with Image.open(io.BytesIO(response_content)) as image:
+        return image.convert("L").getpixel(PAPER_CORNER)
+
+
+def test_the_enlarged_view_shows_the_enhancement_in_the_address(client, progress_tracker, slot_repository) -> None:
+    identifier = keep_a_faded_master(slot_repository, progress_tracker)
+
+    response = client.get(
+        f"/api/scans/last/preview?scan_identifier={identifier}&rotation_degrees=0&pdf_contrast_level=100"
+    )
+
+    assert paper_level(response.content) >= WHITE_FLOOR
+
+
+def test_the_enlarged_view_without_an_enhancement_in_the_address_is_the_plain_one(
+    client, progress_tracker, slot_repository
+) -> None:
+    identifier = keep_a_faded_master(slot_repository, progress_tracker)
+
+    response = client.get(f"/api/scans/last/preview?scan_identifier={identifier}&rotation_degrees=0")
+
+    assert paper_level(response.content) == pytest.approx(FADED_PAPER_LEVEL, abs=2)
+
+
+def test_an_enhancement_that_is_not_true_or_false_in_the_address_is_422(
+    client, progress_tracker, slot_repository
+) -> None:
+    identifier = keep_a_faded_master(slot_repository, progress_tracker)
+
+    response = client.get(f"/api/scans/last/preview?scan_identifier={identifier}&pdf_sharpness_level=perhaps")
+
+    assert response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY

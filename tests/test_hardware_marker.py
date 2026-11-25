@@ -51,9 +51,7 @@ def test_hardware_tests_run_when_the_variable_is_one(monkeypatch: pytest.MonkeyP
 
 
 @pytest.mark.parametrize("value", ["0", "", "true"])
-def test_hardware_tests_stay_skipped_for_any_other_value(
-    monkeypatch: pytest.MonkeyPatch, value: str
-) -> None:
+def test_hardware_tests_stay_skipped_for_any_other_value(monkeypatch: pytest.MonkeyPatch, value: str) -> None:
     monkeypatch.setenv(HARDWARE_TESTS_VARIABLE, value)
     hardware_item = FakeTestItem({HARDWARE_MARKER_NAME})
 

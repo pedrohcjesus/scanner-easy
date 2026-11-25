@@ -113,6 +113,8 @@ def test_state_endpoint_reports_default_settings(
         "capture_mode": "single",
         "auto_crop": False,
         "crop_margin": True,
+        "pdf_contrast_level": 0,
+        "pdf_sharpness_level": 0,
     }
     assert (response.status_code, response.json()["settings"]) == (200, expected_settings)
 
@@ -229,9 +231,7 @@ def test_allowed_hosts_cover_loopback_and_localhost(
     configuration: ApplicationConfiguration, overrides: ContainerOverrides
 ) -> None:
     container = build_container(configuration, overrides)
-    assert container.web_configuration.allowed_hosts == frozenset(
-        {f"127.0.0.1:{TEST_PORT}", f"localhost:{TEST_PORT}"}
-    )
+    assert container.web_configuration.allowed_hosts == frozenset({f"127.0.0.1:{TEST_PORT}", f"localhost:{TEST_PORT}"})
 
 
 async def test_shutdown_callback_closes_the_scanner_http_client(

@@ -55,9 +55,7 @@ PROVIDER_ERROR_TYPES = [ScannerUnreachableError, LocalNetworkBlockedError]
 
 
 def build_failed_snapshot(error_code: str) -> ScanProgressSnapshot:
-    return ScanProgressSnapshot(
-        phase=ScanPhase.IDLE, scans_completed=0, last_scan=None, last_error_code=error_code
-    )
+    return ScanProgressSnapshot(phase=ScanPhase.IDLE, scans_completed=0, last_scan=None, last_error_code=error_code)
 
 
 class FailingGatewayProvider:
@@ -80,9 +78,7 @@ def output_service(progress_tracker: ScanProgressTracker) -> RecordingScanOutput
 
 @pytest.fixture
 def gateway(progress_tracker: ScanProgressTracker) -> ObservingScriptedScannerGateway:
-    return ObservingScriptedScannerGateway(
-        build_sample_capabilities(), [SCANNED_IMAGE], progress_tracker
-    )
+    return ObservingScriptedScannerGateway(build_sample_capabilities(), [SCANNED_IMAGE], progress_tracker)
 
 
 @pytest.fixture
@@ -95,18 +91,14 @@ def scan_service(
 
 
 @pytest.fixture(params=CAPACITY_ERROR_TYPES)
-def capacity_failure(
-    request: pytest.FixtureRequest, output_service: RecordingScanOutputService
-) -> DigitalizadoraError:
+def capacity_failure(request: pytest.FixtureRequest, output_service: RecordingScanOutputService) -> DigitalizadoraError:
     failure = request.param("disk almost full or disconnected")
     output_service.capacity_failure = failure
     return failure
 
 
 @pytest.fixture(params=STORE_ERROR_TYPES)
-def store_failure(
-    request: pytest.FixtureRequest, output_service: RecordingScanOutputService
-) -> DigitalizadoraError:
+def store_failure(request: pytest.FixtureRequest, output_service: RecordingScanOutputService) -> DigitalizadoraError:
     failure = request.param("volume disconnected or full")
     output_service.store_failure = failure
     return failure
@@ -117,15 +109,11 @@ def build_scan_service_with_outcomes(
     output_service: RecordingScanOutputService,
     progress_tracker: ScanProgressTracker,
 ) -> ScanService:
-    gateway = ObservingScriptedScannerGateway(
-        build_sample_capabilities(), scan_outcomes, progress_tracker
-    )
+    gateway = ObservingScriptedScannerGateway(build_sample_capabilities(), scan_outcomes, progress_tracker)
     return ScanService(FixedGatewayProvider(gateway), output_service, progress_tracker)
 
 
-def start_held_scan(
-    scan_service: ScanService, gateway: ObservingScriptedScannerGateway
-) -> "asyncio.Task[LastScan]":
+def start_held_scan(scan_service: ScanService, gateway: ObservingScriptedScannerGateway) -> "asyncio.Task[LastScan]":
     gateway.hold_scans_open()
     return asyncio.create_task(scan_service.scan_one_file(SCAN_REQUEST))
 
@@ -240,9 +228,7 @@ async def test_every_gateway_error_records_its_own_code(
     output_service: RecordingScanOutputService,
     error_type: type[DigitalizadoraError],
 ) -> None:
-    scan_service = build_scan_service_with_outcomes(
-        [error_type("failure")], output_service, progress_tracker
-    )
+    scan_service = build_scan_service_with_outcomes([error_type("failure")], output_service, progress_tracker)
 
     with pytest.raises(error_type):
         await scan_service.scan_one_file(SCAN_REQUEST)
@@ -292,9 +278,7 @@ async def test_store_failure_records_the_code_of_that_error(
 async def test_unexpected_exception_is_reraised(
     progress_tracker: ScanProgressTracker, output_service: RecordingScanOutputService
 ) -> None:
-    scan_service = build_scan_service_with_outcomes(
-        [RuntimeError("boom")], output_service, progress_tracker
-    )
+    scan_service = build_scan_service_with_outcomes([RuntimeError("boom")], output_service, progress_tracker)
 
     with pytest.raises(RuntimeError, match="boom"):
         await scan_service.scan_one_file(SCAN_REQUEST)
@@ -303,9 +287,7 @@ async def test_unexpected_exception_is_reraised(
 async def test_unexpected_exception_is_recorded_as_unexpected_error(
     progress_tracker: ScanProgressTracker, output_service: RecordingScanOutputService
 ) -> None:
-    scan_service = build_scan_service_with_outcomes(
-        [RuntimeError("boom")], output_service, progress_tracker
-    )
+    scan_service = build_scan_service_with_outcomes([RuntimeError("boom")], output_service, progress_tracker)
 
     with pytest.raises(RuntimeError):
         await scan_service.scan_one_file(SCAN_REQUEST)
@@ -319,9 +301,7 @@ async def test_unexpected_exception_is_logged_with_its_traceback(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     caplog.set_level(logging.ERROR)
-    scan_service = build_scan_service_with_outcomes(
-        [RuntimeError("boom")], output_service, progress_tracker
-    )
+    scan_service = build_scan_service_with_outcomes([RuntimeError("boom")], output_service, progress_tracker)
 
     with pytest.raises(RuntimeError):
         await scan_service.scan_one_file(SCAN_REQUEST)

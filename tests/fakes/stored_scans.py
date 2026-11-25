@@ -15,9 +15,7 @@ STORED_SCAN_IDENTIFIER = "9f3c1a2b4d5e6f70"
 SAMPLE_THUMBNAIL_JPEG = b"thumbnail-bytes"
 
 
-def build_last_scan(
-    saved_files: tuple[SavedScanFile, ...] | None = None, framing: PageFraming = UNFRAMED
-) -> LastScan:
+def build_last_scan(saved_files: tuple[SavedScanFile, ...] | None = None, framing: PageFraming = UNFRAMED) -> LastScan:
     default_files = (SavedScanFile(STORED_SCAN_FILE_NAME, STORED_SCAN_SIZE_IN_BYTES, 1),)
     return LastScan(
         scan_identifier=STORED_SCAN_IDENTIFIER,

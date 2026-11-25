@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from digitalizadora.domain.imaging.image_adjustment import NO_ADJUSTMENT, ImageAdjustment
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.scanning.scan_request import ScanRequest
 from digitalizadora.domain.scanning.scan_settings import ScanSettings
@@ -16,6 +17,12 @@ class ApplicationSettings:
     # Last fields with a default: every three-argument construction keeps working and means the quick mode.
     capture_mode: CaptureMode = CaptureMode.SINGLE
     adjustment: ImageAdjustment = NO_ADJUSTMENT
+    pdf_enhancement: PdfEnhancement = NO_PDF_ENHANCEMENT
 
     def to_scan_request(self) -> ScanRequest:
-        return ScanRequest(settings=self.scan_settings, output_format=self.output_format, adjustment=self.adjustment)
+        return ScanRequest(
+            settings=self.scan_settings,
+            output_format=self.output_format,
+            adjustment=self.adjustment,
+            pdf_enhancement=self.pdf_enhancement,
+        )

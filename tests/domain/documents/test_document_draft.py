@@ -81,9 +81,7 @@ def test_page_count_counts_the_pages(draft: DocumentDraft) -> None:
 
 
 def test_estimated_size_is_the_sum_of_the_page_sizes() -> None:
-    draft = DocumentDraft.start(build_document_page(FIRST, 806123)).with_page_appended(
-        build_document_page(SECOND, 4)
-    )
+    draft = DocumentDraft.start(build_document_page(FIRST, 806123)).with_page_appended(build_document_page(SECOND, 4))
 
     assert draft.estimated_size_in_bytes == 806127
 

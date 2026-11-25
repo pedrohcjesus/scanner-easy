@@ -154,9 +154,7 @@ BOOK = BookOnGlass()
 def test_a_book_with_an_invisible_left_edge_has_the_other_three_edges_found():
     edges = detect_paper_edges(build_book_on_glass_preview(BOOK))
 
-    assert_edges_close_to(
-        edges, (edges.left if edges else None, BOOK.top, BOOK.right, BOOK.bottom), EDGE_TOLERANCE
-    )
+    assert_edges_close_to(edges, (edges.left if edges else None, BOOK.top, BOOK.right, BOOK.bottom), EDGE_TOLERANCE)
 
 
 def test_the_invisible_left_edge_of_a_book_is_read_from_the_glass_above_and_below_it():

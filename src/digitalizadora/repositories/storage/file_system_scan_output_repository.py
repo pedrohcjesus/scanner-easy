@@ -140,6 +140,4 @@ class FileSystemScanOutputRepository:
             except OSError as error:
                 raise translate_storage_error(error, f"Cannot write {destination}") from error
             return destination, written_outcome
-        raise OutputFolderUnavailableError(
-            f"No free file name in {folder} after {MAXIMUM_NAME_ATTEMPTS} attempts"
-        )
+        raise OutputFolderUnavailableError(f"No free file name in {folder} after {MAXIMUM_NAME_ATTEMPTS} attempts")

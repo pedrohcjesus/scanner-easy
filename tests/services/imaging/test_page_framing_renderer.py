@@ -8,8 +8,10 @@ from digitalizadora.domain.errors import ScanFailedError
 from digitalizadora.domain.imaging.image_adjustment import REENCODING_JPEG_QUALITY
 from digitalizadora.domain.imaging.page_framing import UNFRAMED, PageFraming
 from digitalizadora.domain.imaging.page_rotation import PageRotation
+from digitalizadora.domain.imaging.pdf_enhancement import MAXIMUM_LEVEL, NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.services.imaging import page_framing_renderer
 from digitalizadora.services.imaging.page_framing_renderer import FrameRenderRequest, PageFramingRenderer
+from tests.fakes.faded_pages import build_faded_page_beside_black_jpeg, build_faded_page_jpeg
 from tests.fakes.page_crops import quadrilateral, rectangle
 from tests.fakes.photo_scenes import PlacedPhoto, build_photo_scene_jpeg, photo_corners
 from tests.fakes.synthetic_scans import build_marked_scan_jpeg, find_marker_corner, read_jpeg_size
@@ -266,3 +268,70 @@ def test_a_rectangular_crop_with_turned_roles_comes_out_turned(page_file):
     rendered = render(page_file, PageFraming(crops=(turned_crop,)))
 
     assert (read_jpeg_size(rendered), find_marker_corner(rendered)) == ((100, 50), "top-right")
+
+
+FADED_PAGE_SIZE = (100, 50)
+FADED_PAPER_POSITION = (5, 5)
+FADED_INK_POSITION = (20, 25)
+LEFT_HALF = rectangle((0.0, 0.0, 0.5, 1.0))
+WHITE_FLOOR = 240
+BLACK_CEILING = 15
+CONTRAST_ONLY = PdfEnhancement(contrast_level=MAXIMUM_LEVEL)
+SHARPNESS_ONLY = PdfEnhancement(sharpness_level=MAXIMUM_LEVEL)
+
+
+def render_enhanced(master_jpeg: bytes, framing: PageFraming, enhancement: PdfEnhancement) -> bytes:
+    return PageFramingRenderer().render_jpeg(io.BytesIO(master_jpeg), FrameRenderRequest(framing, 0, enhancement))
+
+
+def read_luminance(jpeg_content: bytes, position: tuple[int, int]) -> int:
+    with Image.open(io.BytesIO(jpeg_content)) as image:
+        return image.convert("L").getpixel(position)
+
+
+def test_an_enhancement_alone_makes_a_new_jpeg_of_the_unframed_page():
+    master = build_faded_page_jpeg(FADED_PAGE_SIZE)
+
+    assert render_enhanced(master, UNFRAMED, CONTRAST_ONLY) != master
+
+
+def test_the_contrast_whitens_the_paper_of_an_unframed_page():
+    rendered = render_enhanced(build_faded_page_jpeg(FADED_PAGE_SIZE), UNFRAMED, CONTRAST_ONLY)
+
+    assert read_luminance(rendered, FADED_PAPER_POSITION) >= WHITE_FLOOR
+
+
+def test_the_contrast_darkens_the_ink_of_an_unframed_page():
+    rendered = render_enhanced(build_faded_page_jpeg(FADED_PAGE_SIZE), UNFRAMED, CONTRAST_ONLY)
+
+    assert read_luminance(rendered, FADED_INK_POSITION) <= BLACK_CEILING
+
+
+def test_an_enhanced_page_keeps_its_size_and_density():
+    master = build_faded_page_jpeg(FADED_PAGE_SIZE, dpi=(DOTS_PER_INCH, DOTS_PER_INCH))
+
+    rendered = render_enhanced(master, UNFRAMED, CONTRAST_ONLY)
+
+    assert (read_jpeg_size(rendered), read_density(rendered)) == (FADED_PAGE_SIZE, (DOTS_PER_INCH, DOTS_PER_INCH))
+
+
+def test_a_page_without_density_is_enhanced_all_the_same():
+    rendered = render_enhanced(build_faded_page_jpeg(FADED_PAGE_SIZE), UNFRAMED, SHARPNESS_ONLY)
+
+    assert read_jpeg_size(rendered) == FADED_PAGE_SIZE
+
+
+def test_the_contrast_is_worked_out_on_the_crop_and_not_on_the_black_lid_around_it():
+    master = build_faded_page_beside_black_jpeg(FADED_PAGE_SIZE)
+
+    rendered = render_enhanced(master, PageFraming(crops=(LEFT_HALF,)), CONTRAST_ONLY)
+
+    assert read_luminance(rendered, FADED_INK_POSITION) <= BLACK_CEILING
+
+
+def test_without_enhancement_a_crop_keeps_the_levels_of_the_scanner():
+    master = build_faded_page_beside_black_jpeg(FADED_PAGE_SIZE)
+
+    rendered = render_enhanced(master, PageFraming(crops=(LEFT_HALF,)), NO_PDF_ENHANCEMENT)
+
+    assert read_luminance(rendered, FADED_INK_POSITION) > BLACK_CEILING

@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from digitalizadora.domain.imaging.image_adjustment import NO_ADJUSTMENT, ImageAdjustment
+from digitalizadora.domain.imaging.pdf_enhancement import NO_PDF_ENHANCEMENT, PdfEnhancement
 from digitalizadora.domain.output.output_format import OutputFormat
 from digitalizadora.domain.scanning.color_mode import ColorMode
 from digitalizadora.domain.scanning.scan_settings import ScanSettings
@@ -69,3 +70,18 @@ def test_to_scan_request_uses_the_custom_scan_settings() -> None:
     application_settings = ApplicationSettings(SCANS_FOLDER, OutputFormat.JPEG, custom_settings)
 
     assert application_settings.to_scan_request().settings == custom_settings
+
+
+def test_to_scan_request_carries_the_pdf_enhancement() -> None:
+    enhancement = PdfEnhancement(contrast_level=60, sharpness_level=40)
+    application_settings = ApplicationSettings(
+        SCANS_FOLDER, OutputFormat.PDF, ScanPreset.DOCUMENT.settings, pdf_enhancement=enhancement
+    )
+
+    assert application_settings.to_scan_request().pdf_enhancement == enhancement
+
+
+def test_to_scan_request_has_no_pdf_enhancement_by_default() -> None:
+    application_settings = ApplicationSettings(SCANS_FOLDER, OutputFormat.PDF, ScanPreset.DOCUMENT.settings)
+
+    assert application_settings.to_scan_request().pdf_enhancement == NO_PDF_ENHANCEMENT
