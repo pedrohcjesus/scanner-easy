@@ -1,6 +1,6 @@
 # Mudanças de contrato do Gate 0 (G0C)
 
-Decididas em 2026-10-17, depois do [Gate 0](../../gate-0-resultado-2026-10-17.md). Valem junto com as [ACC-1 a ACC-13](2026-10-13-mudancas-de-contrato-pendentes.md) e têm prioridade sobre elas onde houver conflito. O texto técnico está em inglês porque é para os agentes que aplicam as correções.
+Decididas em 2026-10-17, depois do [Gate 0](../gate-0-resultado-2026-10-17.md). Valem junto com as [ACC-1 a ACC-13](2026-10-13-mudancas-de-contrato-pendentes.md) e têm prioridade sobre elas onde houver conflito. O texto técnico está em inglês porque é para os agentes que aplicam as correções.
 
 ## Decisions of the user (2026-10-17)
 

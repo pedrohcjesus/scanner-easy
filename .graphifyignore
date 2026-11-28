@@ -1,0 +1,36 @@
+# Graphify: codigo e documentos de orientacao da Digitalizadora. Historico obsoleto e dados da impressora ficam fora.
+md.md
+docs/historico/planos-antigos/
+docs/historico/especificacoes-antigas/
+docs/historico/pesquisa/
+docs/historico/gate-0-capturas/
+docs/historico/relatorio-do-levantamento-*
+tests/fixtures/escl/
+src/*.egg-info/
+.venv/
+
+# Lista obrigatoria do espaco
+**/senhas/
+**/*-nao-versionar/
+**/.env*
+**/oraculo.toml
+**/*.pem
+**/*.key
+**/data/
+**/dados/
+*.parquet
+*.csv
+*.jsonl
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.heic
+*.mp3
+*.mp4
+*.mov
+*.wav
+**/.superpowers/
+**/.claude/settings.local.json
+graphify-out/

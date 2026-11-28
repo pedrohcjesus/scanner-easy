@@ -12,7 +12,7 @@
 
 **Tecnologias:** Python 3.12 (venv do projeto), FastAPI, uvicorn, httpx, python-zeroconf, Pillow, img2pdf, pikepdf; pytest + pytest-asyncio; ruff; HTML, CSS e JavaScript sem etapa de build.
 
-**Spec:** [docs/superpowers/specs/2026-10-13-digitalizadora-design.md](../../specs/2026-10-13-digitalizadora-design.md). Os contratos da seção 6 do spec são a autoridade para nomes e assinaturas; se um passo deste plano divergir deles, o spec vence e o plano deve ser corrigido.
+**Spec:** [docs/superpowers/specs/2026-10-13-digitalizadora-design.md](../../especificacoes-antigas/2026-10-13-digitalizadora-design.md). Os contratos da seção 6 do spec são a autoridade para nomes e assinaturas; se um passo deste plano divergir deles, o spec vence e o plano deve ser corrigido.
 
 ## Rastreabilidade com o seu pedido (md.md)
 

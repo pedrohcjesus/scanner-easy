@@ -1,8 +1,8 @@
 # Digitalizadora — design (spec)
 
-**Data:** 2026-10-13 · **Atualizado em:** 2026-10-17 · **Status:** direção aprovada por você; **Gate 0 concluído em 2026-10-17** ([resultado](../../gate-0-resultado-2026-10-17.md)) · **Modo Documento (várias páginas num PDF) incluído nesta versão em 2026-10-17** ([design](2026-10-17-documento-de-varias-paginas.md)) · **Nada foi implementado ainda**
+**Data:** 2026-10-13 · **Atualizado em:** 2026-10-17 · **Status:** direção aprovada por você; **Gate 0 concluído em 2026-10-17** ([resultado](../gate-0-resultado-2026-10-17.md)) · **Modo Documento (várias páginas num PDF) incluído nesta versão em 2026-10-17** ([design](2026-10-17-documento-de-varias-paginas.md)) · **Nada foi implementado ainda**
 
-**Entrada:** [md.md](../../../../md.md) · **Pesquisa:** [digest da pesquisa](../../pesquisa/digest-da-pesquisa-2026-10-13.md) (em inglês, com fontes) · **Gate 0:** [resultado](../../gate-0-resultado-2026-10-17.md) e [capturas reais](../../gate-0-capturas/) · **Mudanças de contrato:** [ACC-1 a ACC-13](../plans/2026-10-13-mudancas-de-contrato-pendentes.md) e [G0C-1 a G0C-16](../plans/2026-10-17-mudancas-de-contrato-do-gate-0.md) (já aplicadas abaixo; G0C-14 a G0C-16 prevalecem sobre G0C-3 e G0C-4 onde houver conflito) · **Plano:** [Gate 0 + MVP](../plans/2026-10-17-digitalizadora-plano-final.md)
+**Entrada:** [md.md](../../../md.md) · **Pesquisa:** [digest da pesquisa](../pesquisa/digest-da-pesquisa-2026-10-13.md) (em inglês, com fontes) · **Gate 0:** [resultado](../gate-0-resultado-2026-10-17.md) e [capturas reais](../gate-0-capturas/) · **Mudanças de contrato:** [ACC-1 a ACC-13](../planos-antigos/2026-10-13-mudancas-de-contrato-pendentes.md) e [G0C-1 a G0C-16](../planos-antigos/2026-10-17-mudancas-de-contrato-do-gate-0.md) (já aplicadas abaixo; G0C-14 a G0C-16 prevalecem sobre G0C-3 e G0C-4 onde houver conflito) · **Plano:** [Gate 0 + MVP](../planos-antigos/2026-10-17-digitalizadora-plano-final.md)
 
 ---
 
@@ -10,7 +10,7 @@
 
 - **O que construir:** um app local, aberto com duplo clique no launcher `iniciar-digitalizadora.command` (que abre o Terminal.app), que mostra uma página em `http://127.0.0.1:8765` com um botão grande **Digitalizar** (e a tecla **Espaço**), um seletor **PDF | JPG** e um seletor de qualidade (**Texto**, **Texto econômico**, **Foto**; até 2026-10-17 chamado "modo" Documento, Documento econômico e Foto, renomeado para não confundir com o modo Documento). Cada clique digitaliza uma página da mesa da impressora e grava um arquivo com nome automático. Um seletor **Rápido | Documento** escolhe entre esse modo rápido e o **modo Documento**, em que cada clique acrescenta uma página a um documento em andamento e **Finalizar PDF** grava um único PDF com todas as páginas ([design do documento de várias páginas](2026-10-17-documento-de-varias-paginas.md)).
 - **Como fala com a impressora:** direto pelo protocolo **eSCL (AirScan)** usando `httpx`, sem driver nem software HP. É o mesmo protocolo que o Captura de Imagem, o Preview e o NAPS2 usam no Mac. A impressora é encontrada pela **API nativa de DNS-SD do macOS** (via `ctypes`), que enxerga as duas rotas; o app prefere o **cabo USB** e cai para o **Wi-Fi**.
-- **Gate 0 concluído (2026-10-17):** a impressora respondeu em eSCL pelas **duas rotas**, com o **mesmo UUID**: pelo **USB** (ponte IPP-over-USB do macOS, em `localhost`, porta dinâmica) e pelo **Wi-Fi** (porta 8080). Capacidades, digitalização, tempos e tamanhos medidos estão na seção 9 e em [docs/gate-0-resultado-2026-10-17.md](../../gate-0-resultado-2026-10-17.md).
+- **Gate 0 concluído (2026-10-17):** a impressora respondeu em eSCL pelas **duas rotas**, com o **mesmo UUID**: pelo **USB** (ponte IPP-over-USB do macOS, em `localhost`, porta dinâmica) e pelo **Wi-Fi** (porta 8080). Capacidades, digitalização, tempos e tamanhos medidos estão na seção 9 e em [docs/gate-0-resultado-2026-10-17.md](../gate-0-resultado-2026-10-17.md).
 - **Limites reais:** a 2874 só tem **vidro** (sem alimentador), então cada página é levantar a tampa. Ciclo medido da máquina: **~10 s** (cinza, 300 dpi), **~19 s** (cor, 300 dpi) e **~77 s** (cor, 600 dpi), mais o tempo de trocar a folha; só o ciclo da máquina soma de 2,8 a 5,3 horas por 1.000 páginas a 300 dpi. O disco interno tem **12 GB livres** (2026-10-17): a pasta padrão `~/Pictures/Digitalizadora` serve, a guarda de espaço continua obrigatória e um disco externo é recomendado só para volumes muito grandes.
 - **Exceção à sua regra de nomes aprovada** (seção 3, D6, 2026-10-17): módulos Python importáveis em `snake_case`, porque `import scan-service` é erro de sintaxe; os demais arquivos ficam em kebab-case.
 - **Escopo deste plano:** Gate 0 (concluído) + MVP com dois modos: **Rápido** (um clique = um arquivo, Tarefas 1 a 14) e **Documento** (várias páginas num PDF, com miniaturas, nome, reordenar, excluir, descartar a última, cancelar e retomada depois de uma queda, Tarefas 15 a 22), pedido por você em 2026-10-17 para esta versão. Os contratos do modo Documento estão no [design próprio](2026-10-17-documento-de-varias-paginas.md), que complementa este spec. Lote, qualidade de imagem, OCR e app empacotado ficam como roadmap (seção 10), cada um com seu plano depois que o MVP rodar com a impressora real.
@@ -38,7 +38,7 @@
 
 ## 2. Fatos que moldam o projeto
 
-Status: **medido** (feito neste Mac; "Gate 0" = medido em 2026-10-17, ver [resultado](../../gate-0-resultado-2026-10-17.md)), **confirmado** (fonte primária), **não verificado** (sem evidência direta).
+Status: **medido** (feito neste Mac; "Gate 0" = medido em 2026-10-17, ver [resultado](../gate-0-resultado-2026-10-17.md)), **confirmado** (fonte primária), **não verificado** (sem evidência direta).
 
 | Fato | Status | Consequência |
 |---|---|---|
@@ -845,7 +845,7 @@ Metas: cada teste abaixo de 100 ms (sem rede real, `sleep` falso); um conceito p
 
 ## 9. Gate 0 — resultado (concluído em 2026-10-17)
 
-**Veredito: aprovado.** A impressora digitaliza por eSCL pelo cabo USB e pelo Wi-Fi, com o mesmo UUID. Registro completo em [docs/gate-0-resultado-2026-10-17.md](../../gate-0-resultado-2026-10-17.md); capturas reais (com número de série, UUID e host trocados por marcadores) em [docs/gate-0-capturas/](../../gate-0-capturas/). O Gate 0 não tem mais passos a executar e não existe script de sondagem para criar.
+**Veredito: aprovado.** A impressora digitaliza por eSCL pelo cabo USB e pelo Wi-Fi, com o mesmo UUID. Registro completo em [docs/gate-0-resultado-2026-10-17.md](../gate-0-resultado-2026-10-17.md); capturas reais (com número de série, UUID e host trocados por marcadores) em [docs/gate-0-capturas/](../gate-0-capturas/). O Gate 0 não tem mais passos a executar e não existe script de sondagem para criar.
 
 ### 9.1 Como foi feito
 

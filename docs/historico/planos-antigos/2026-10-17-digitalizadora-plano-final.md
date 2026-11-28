@@ -12,11 +12,11 @@
 
 **Tecnologias:** Python 3.12 (venv do projeto), FastAPI, uvicorn, httpx, Pillow, img2pdf, pikepdf; DNS-SD nativo do macOS por `ctypes` (biblioteca padrão); pytest + pytest-asyncio; ruff; HTML, CSS e JavaScript sem etapa de build.
 
-**Spec:** [docs/superpowers/specs/2026-10-13-digitalizadora-design.md](../specs/2026-10-13-digitalizadora-design.md). Os contratos da seção 6 do spec são a autoridade para nomes e assinaturas; se um passo deste plano divergir deles, o spec vence e o plano deve ser corrigido. As [mudanças de contrato do Gate 0](2026-10-17-mudancas-de-contrato-do-gate-0.md) (G0C-1 a G0C-16; a G0C-14, a G0C-15 e a G0C-16 substituem a G0C-3 e a G0C-4 onde conflitam) valem junto com as [mudanças aceitas](2026-10-13-mudancas-de-contrato-pendentes.md) (ACC-1 a ACC-13) e têm prioridade sobre elas.
+**Spec:** [docs/superpowers/specs/2026-10-13-digitalizadora-design.md](../especificacoes-antigas/2026-10-13-digitalizadora-design.md). Os contratos da seção 6 do spec são a autoridade para nomes e assinaturas; se um passo deste plano divergir deles, o spec vence e o plano deve ser corrigido. As [mudanças de contrato do Gate 0](2026-10-17-mudancas-de-contrato-do-gate-0.md) (G0C-1 a G0C-16; a G0C-14, a G0C-15 e a G0C-16 substituem a G0C-3 e a G0C-4 onde conflitam) valem junto com as [mudanças aceitas](2026-10-13-mudancas-de-contrato-pendentes.md) (ACC-1 a ACC-13) e têm prioridade sobre elas.
 
-**Modo Documento:** [docs/superpowers/specs/2026-10-17-documento-de-varias-paginas.md](../specs/2026-10-17-documento-de-varias-paginas.md) (decisões M1 a M11, refinamentos R1 a R20, contratos da seção 6, tarefas da seção 7 e testes da seção 8) é a autoridade para as Tarefas 15 a 22, do mesmo jeito que o spec principal é para as Tarefas 1 a 14; os desvios de cada tarefa em relação a ele estão registrados nas notas da própria tarefa.
+**Modo Documento:** [docs/superpowers/specs/2026-10-17-documento-de-varias-paginas.md](../especificacoes-antigas/2026-10-17-documento-de-varias-paginas.md) (decisões M1 a M11, refinamentos R1 a R20, contratos da seção 6, tarefas da seção 7 e testes da seção 8) é a autoridade para as Tarefas 15 a 22, do mesmo jeito que o spec principal é para as Tarefas 1 a 14; os desvios de cada tarefa em relação a ele estão registrados nas notas da própria tarefa.
 
-**Gate 0:** [resultado de 2026-10-17](../../gate-0-resultado-2026-10-17.md) e [capturas reais](../../gate-0-capturas/).
+**Gate 0:** [resultado de 2026-10-17](../gate-0-resultado-2026-10-17.md) e [capturas reais](../gate-0-capturas/).
 
 ## Rastreabilidade com o seu pedido (md.md)
 

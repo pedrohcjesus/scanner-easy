@@ -2,7 +2,7 @@
 
 **Data:** 2026-10-17 · **Veredito:** **aprovado**: a impressora digitaliza por eSCL, pelo USB e pelo Wi-Fi.
 
-Relacionados: [relatório do levantamento](relatorio-do-levantamento-2026-10-13.md) · [spec](superpowers/specs/2026-10-13-digitalizadora-design.md) · [plano (rascunho)](superpowers/plans/2026-10-17-digitalizadora-plano-final.md)
+Relacionados: [relatório do levantamento](relatorio-do-levantamento-2026-10-13.md) · [spec](especificacoes-antigas/2026-10-13-digitalizadora-design.md) · [plano (rascunho)](planos-antigos/2026-10-17-digitalizadora-plano-final.md)
 
 Executado pelo shell do Claude Code dentro do VS Code (não pelo Terminal.app), com a impressora ligada e conectada por USB e Wi-Fi.
 

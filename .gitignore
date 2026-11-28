@@ -9,3 +9,10 @@ dist/
 .mypy_cache/
 .coverage
 .DS_Store
+
+# Arquivos de agentes ficam só neste computador (repositório público; decisão do Pedro, 2026-11-28)
+AGENTS.md
+CLAUDE.md
+.claude/agents/
+.claude/settings.json
+.claude/settings.local.json

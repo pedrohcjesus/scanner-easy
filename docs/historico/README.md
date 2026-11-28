@@ -19,21 +19,23 @@ Em ordem cronológica. "Parcialmente vigente" quer dizer que a ideia central ain
 
 | Spec | Assunto | Situação |
 |---|---|---|
-| [2026-10-13-digitalizadora-design.md](superpowers/specs/2026-10-13-digitalizadora-design.md) | Desenho original: uma página por clique, eSCL, camadas, contratos. | Parcialmente vigente: as camadas e o eSCL seguem; a interface, o corte e a qualidade foram superados. |
-| [2026-10-17-documento-de-varias-paginas.md](superpowers/specs/2026-10-17-documento-de-varias-paginas.md) | Modo Documento: rascunho em disco, manifesto, finalização, recuperação após queda. | Parcialmente vigente: rascunho, manifesto e recuperação seguem; o corte por página foi substituído pelas molduras. |
-| [2026-10-17-ajustes-rotacao-resolucoes-corte.md](superpowers/specs/2026-10-17-ajustes-rotacao-resolucoes-corte.md) | Girar, 8 resoluções, corte automático, botão Salvar. | Parcialmente vigente: as resoluções seguem; giro e corte foram substituídos pelos dois specs abaixo. |
-| [2026-10-18-moldura-de-corte-por-pagina.md](superpowers/specs/2026-10-18-moldura-de-corte-por-pagina.md) | Uma moldura retangular por página, ampliação, giro só na página. | Superado em grande parte pelo spec seguinte (moldura retangular virou quadrilátero, uma virou até duas). |
-| [2026-10-18-molduras-livres-multifoto-e-modo-rapido.md](superpowers/specs/2026-10-18-molduras-livres-multifoto-e-modo-rapido.md) | Molduras livres (quadriláteros), até 2 fotos por digitalização, modo Rápido com moldura, mestre guardado. | Vigente para as molduras; a qualidade do JPEG configurável (D23) virou fixa em 100. |
+| [2026-10-13-digitalizadora-design.md](especificacoes-antigas/2026-10-13-digitalizadora-design.md) | Desenho original: uma página por clique, eSCL, camadas, contratos. | Parcialmente vigente: as camadas e o eSCL seguem; a interface, o corte e a qualidade foram superados. |
+| [2026-10-17-documento-de-varias-paginas.md](especificacoes-antigas/2026-10-17-documento-de-varias-paginas.md) | Modo Documento: rascunho em disco, manifesto, finalização, recuperação após queda. | Parcialmente vigente: rascunho, manifesto e recuperação seguem; o corte por página foi substituído pelas molduras. |
+| [2026-10-17-ajustes-rotacao-resolucoes-corte.md](especificacoes-antigas/2026-10-17-ajustes-rotacao-resolucoes-corte.md) | Girar, 8 resoluções, corte automático, botão Salvar. | Parcialmente vigente: as resoluções seguem; giro e corte foram substituídos pelos dois specs abaixo. |
+| [2026-10-18-moldura-de-corte-por-pagina.md](especificacoes-antigas/2026-10-18-moldura-de-corte-por-pagina.md) | Uma moldura retangular por página, ampliação, giro só na página. | Superado em grande parte pelo spec seguinte (moldura retangular virou quadrilátero, uma virou até duas). |
+| [2026-10-18-molduras-livres-multifoto-e-modo-rapido.md](especificacoes-antigas/2026-10-18-molduras-livres-multifoto-e-modo-rapido.md) | Molduras livres (quadriláteros), até 2 fotos por digitalização, modo Rápido com moldura, mestre guardado. | Vigente para as molduras; a qualidade do JPEG configurável (D23) virou fixa em 100. |
 
 ## Planos
 
 | Arquivo | O que é |
 |---|---|
-| [superpowers/plans/2026-10-17-digitalizadora-plano-final.md](superpowers/plans/2026-10-17-digitalizadora-plano-final.md) | Plano de implementação inicial, com cerca de 38 mil linhas. **Obsoleto:** o código evoluiu muito depois dele (nomes, pastas, funcionalidades). Não o siga. |
-| [superpowers/plans/2026-10-13-achados-da-revisao.md](superpowers/plans/2026-10-13-achados-da-revisao.md) | Achados da revisão adversarial do primeiro rascunho do plano. |
-| [superpowers/plans/2026-10-13-mudancas-de-contrato-pendentes.md](superpowers/plans/2026-10-13-mudancas-de-contrato-pendentes.md) | Mudanças de contrato ACC-1 a ACC-13. |
-| [superpowers/plans/2026-10-17-mudancas-de-contrato-do-gate-0.md](superpowers/plans/2026-10-17-mudancas-de-contrato-do-gate-0.md) | Mudanças de contrato decididas depois do Gate 0 (G0C). |
-| [superpowers/plans/arquivo-rascunho-2026-10-13/](superpowers/plans/arquivo-rascunho-2026-10-13/) | Primeiro rascunho do plano, não revisado. |
-| [superpowers/plans/ferramentas/check-plan-code.py](superpowers/plans/ferramentas/check-plan-code.py) | Script que conferia o código dos planos. |
+| [planos-antigos/2026-10-17-digitalizadora-plano-final.md](planos-antigos/2026-10-17-digitalizadora-plano-final.md) | Plano de implementação inicial, com cerca de 38 mil linhas. **Obsoleto:** o código evoluiu muito depois dele (nomes, pastas, funcionalidades). Não o siga. |
+| [planos-antigos/2026-10-13-achados-da-revisao.md](planos-antigos/2026-10-13-achados-da-revisao.md) | Achados da revisão adversarial do primeiro rascunho do plano. |
+| [planos-antigos/2026-10-13-mudancas-de-contrato-pendentes.md](planos-antigos/2026-10-13-mudancas-de-contrato-pendentes.md) | Mudanças de contrato ACC-1 a ACC-13. |
+| [planos-antigos/2026-10-17-mudancas-de-contrato-do-gate-0.md](planos-antigos/2026-10-17-mudancas-de-contrato-do-gate-0.md) | Mudanças de contrato decididas depois do Gate 0 (G0C). |
+| [planos-antigos/arquivo-rascunho-2026-10-13/](planos-antigos/arquivo-rascunho-2026-10-13/) | Primeiro rascunho do plano, não revisado. |
+| [planos-antigos/ferramentas/check-plan-code.py](planos-antigos/ferramentas/check-plan-code.py) | Script que conferia o código dos planos. |
 
 Os caminhos citados dentro destes documentos (`docs/superpowers/...`, `src/digitalizadora/services/...`) são os de quando foram escritos e podem não existir mais.
+
+Em 2026-11-25 as pastas `superpowers/plans/` e `superpowers/specs/` foram renomeadas para `planos-antigos/` e `especificacoes-antigas/` (a pasta `docs/superpowers/` na raiz de `docs/` é a ativa). Os textos antigos ainda citam os nomes velhos.
