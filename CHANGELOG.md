@@ -2,6 +2,10 @@
 
 Mudanças principais do projeto, mais recente no topo, uma linha por mudança. Datas absolutas (`AAAA-MM-DD`). As entradas anteriores a 2026-11-25 foram reconstruídas a partir do `git log`.
 
+## 2026-12-11
+
+- Um agente só no projeto: `digitalizadora-lead`; os quatro especialistas viraram roteiros em `.claude/playbooks/` que o líder entrega a ajudantes genéricos (decisão do Pedro).
+
 ## 2026-11-25
 
 - Organização agêntica do projeto: `AGENTS.md` (com todas as regras do antigo `CLAUDE.md`), `CLAUDE.md` com `@AGENTS.md`, este `CHANGELOG.md`, `.graphifyignore` e o time de agentes em `.claude/agents/`.
